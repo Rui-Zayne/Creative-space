@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Space · Personal Creation Universe</title>
+<style>
+:root{--bg:#f6f6f4;--panel:#fff;--soft:#f1f2f1;--line:#e7e8e6;--text:#202322;--muted:#858985;--green:#d9f3e3;--greenText:#16834b;--blue:#e1efff;--blueText:#2878c7;--amber:#fff0d8;--amberText:#a66c16;--shadow:0 12px 40px #1b241b0d}
+*{box-sizing:border-box}body{margin:0;background:#f4f5f3;color:var(--text);font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;background:none;color:inherit}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #80b6e9;outline-offset:2px}
+.app{max-width:1500px;margin:22px auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);min-height:calc(100vh - 44px)}
+.top{height:86px;background:#f7f7f6;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:1.2px;margin-top:3px}
+.topright{display:flex;align-items:center;gap:15px;color:#6f7470}.pill{background:var(--green);color:var(--greenText);padding:4px 10px;border-radius:99px;font-size:12px;font-weight:650}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:850px}.sidebar{background:#f7f7f6;padding:18px 12px;border-right:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:12px;margin-bottom:5px;color:#555b57;text-align:left;width:100%;font-weight:550}.nav .ico{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}.lucide{display:inline-block;vertical-align:middle;flex:none}.tool{display:inline-flex;align-items:center;gap:7px}.iconbox .lucide{width:21px;height:21px}.nav.active{background:#fff;color:#1f2421;box-shadow:0 2px 10px #00000008}.nav:hover{background:#fff}.navsep{height:1px;background:var(--line);margin:16px 5px}
+.main{padding:30px 34px;min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}.pagehead h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:720;letter-spacing:-.5px}.sub{color:var(--muted);margin:0}.btn{border:1px solid var(--line);padding:9px 15px;border-radius:11px;background:#fff;font-weight:600}.btn.primary{background:#202422;color:#fff;border-color:#202422}.btn.soft{background:var(--soft)}.btn.small{font-size:13px;padding:7px 11px}.btn:hover{filter:brightness(.97)}
+.card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px}.softcard{background:var(--soft);border-radius:14px;padding:16px}.grid{display:grid;gap:14px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.section{margin:25px 0 12px;font-size:17px;font-weight:700}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stack{display:flex;flex-direction:column;gap:10px}.tag{display:inline-flex;padding:4px 9px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:600;color:#5b625d}.tag.green{background:var(--green);color:var(--greenText)}.tag.blue{background:var(--blue);color:var(--blueText)}.tag.amber{background:var(--amber);color:var(--amberText)}
+.item{padding:14px;border:1px solid var(--line);border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}.item:hover{border-color:#bfc8c1;background:#fcfdfc}.item strong{display:block;font-weight:650}.item small{display:block;color:var(--muted);margin-top:3px}.iconbox{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:20px;flex:none}
+.metric{font-size:28px;font-weight:700}.divider{height:1px;background:var(--line);margin:16px 0}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fff;color:var(--text)}textarea{resize:vertical;min-height:170px;line-height:1.8}.fieldlabel{font-size:13px;font-weight:650;margin:13px 0 7px;display:block}
+.editor{display:grid;grid-template-columns:220px minmax(300px,1fr) 270px;gap:18px;min-height:690px}.editor-left,.editor-right{background:#fafaf9;border:1px solid var(--line);border-radius:14px;padding:15px}.editor-center{padding:4px 5px;min-width:0}.treeitem{padding:8px 10px;border-radius:8px;cursor:pointer;color:#59605b}.treeitem.active,.treeitem:hover{background:#ecefed;color:#202522}.editor-title{font-size:30px;font-weight:750;border:0;padding:4px 0;margin:8px 0 12px}.toolbar{display:flex;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}.tool{padding:7px 10px;border-radius:8px;background:var(--soft);font-weight:600;display:inline-flex;align-items:center;gap:7px}.tool .lucide{width:16px;height:16px}
+.calendar-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:18px}.calendar{border:1px solid var(--line);border-radius:15px;padding:17px}.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}.weekday,.day{min-height:62px;text-align:center;padding:7px 3px;border-radius:9px}.weekday{min-height:25px;color:var(--muted);font-size:12px}.day{border:1px solid transparent;cursor:pointer}.day:hover{background:var(--soft)}.day.selected{background:var(--blue);color:var(--blueText);font-weight:700}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 2px}.legend-dot.personal{background:#398bd0}.legend-dot.holiday{background:#c99b4c}.day-task-count{display:block;font-size:10px;line-height:1.2;color:var(--blueText);margin-top:3px}
+.day.has-task:not(.selected){background:#f5f8f6}.dot{width:5px;height:5px;border-radius:50%;background:#398bd0;display:block;margin:5px auto 0}.dot.amber{background:#c99b4c}
+.planner{display:grid;grid-template-columns:220px minmax(0,1fr) 260px;gap:14px}.taskrow{padding:12px;background:var(--soft);border-radius:11px;margin:8px 0;cursor:pointer}.taskrow.selected{background:var(--blue);color:var(--blueText)}
+.timeline{border-left:2px solid #e5e8e5;margin:12px 0 12px 10px;padding-left:18px}.node{position:relative;margin:0 0 18px}.node:before{content:"";position:absolute;left:-25px;top:7px;width:10px;height:10px;border-radius:50%;background:#8da99a;border:2px solid white;box-shadow:0 0 0 1px #8da99a}
+.modalback{position:fixed;inset:0;background:#17201955;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modalback.show{display:flex}.modal{width:min(560px,100%);max-height:85vh;overflow:auto;background:white;border-radius:18px;padding:22px;box-shadow:0 25px 80px #0003}
+/* Capture modal refinement */
+.modal.capture-modal{width:min(680px,100%);max-height:88vh;padding:22px 24px}.capture-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 16px}.capture-type{min-height:52px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600;transition:.16s}.capture-type .lucide{width:19px;height:19px;color:#68716b}.capture-type:hover{background:#fafbf9;border-color:#cbd5cd}.capture-type.chosen{background:#f1f7f3;border-color:#a8cbb5;box-shadow:inset 0 0 0 1px #a8cbb5}.capture-type.chosen .lucide{color:#278052}.capture-section{margin-top:14px}.capture-section .fieldlabel{margin:0 0 7px}.capture-content{min-height:116px!important;max-height:220px}.capture-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:15px}.capture-options{display:flex;flex-wrap:wrap;gap:7px}.capture-option{padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px;color:#626a64}.capture-option.active{background:#eef5f0;border-color:#a9cbb5;color:#216f43;font-weight:650}.capture-file{padding:12px;border:1px dashed #cfd5d0;border-radius:11px;background:#fafbf9}.capture-foot{display:flex;justify-content:flex-end;margin-top:18px}.capture-foot .btn{min-width:96px}@media(max-width:620px){.modal.capture-modal{padding:18px}.capture-types{grid-template-columns:repeat(2,minmax(0,1fr))}.capture-meta{grid-template-columns:1fr}}
+.modal select{width:100%;min-width:0;padding:12px 42px 12px 14px;border:1px solid var(--line);border-radius:12px;background-color:#fff;background-position:right 14px center;appearance:auto;box-sizing:border-box}
+.modal select:focus{outline:2px solid #b9d7f5;outline-offset:1px;border-color:#8ab9e8}
+.modal>.btn.primary,.modal>.btn{display:block;margin:16px 0 0 auto;min-width:84px}
+.idea-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.idea-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;cursor:pointer;transition:.18s ease}
+.idea-card:hover{border-color:#b9c8bf;transform:translateY(-2px);box-shadow:0 8px 22px #2025220b}
+.idea-card-body{padding:16px}
+.idea-card small{display:block;color:var(--muted);font-size:12px;margin-top:9px}
+.idea-excerpt{font-size:14px;color:#656c68;line-height:1.65;margin:10px 0 0}
+.idea-image{height:190px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#dce5e1 0%,#aabcb7 42%,#647c76 43%,#304844 100%)}
+.idea-image:before{content:'';position:absolute;left:0;right:0;bottom:0;height:68%;background:linear-gradient(90deg,transparent 0 5%,#263c38 5% 14%,transparent 14% 19%,#344d47 19% 30%,transparent 30% 36%,#233a35 36% 49%,transparent 49% 55%,#405b53 55% 67%,transparent 67% 72%,#263d37 72% 84%,transparent 84% 90%,#354d46 90% 100%);clip-path:polygon(0 28%,8% 28%,8% 4%,17% 4%,17% 35%,25% 35%,25% 0,34% 0,34% 27%,45% 27%,45% 12%,55% 12%,55% 40%,66% 40%,66% 8%,75% 8%,75% 31%,86% 31%,86% 0,96% 0,96% 25%,100% 25%,100% 100%,0 100%);opacity:.9}.idea-image:after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,transparent 35%,#172c2b33 36%,transparent 38%),linear-gradient(90deg,transparent 18%,#f2f4ee33 19%,transparent 20%,transparent 57%,#e5ece733 58%,transparent 59%)}
+.idea-image-mark{position:relative;font-size:42px;color:#fff;text-shadow:0 2px 10px #0004}
+.idea-image-label{position:absolute;bottom:12px;left:14px;color:#fff;font-size:12px;background:#15252288;padding:5px 9px;border-radius:20px}
+.link-idea .idea-card-body{display:flex;gap:14px;align-items:flex-start}
+.link-preview-icon{width:48px;height:48px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:24px;flex:none}
+.paper-preview{margin:14px 14px 0;padding:22px 18px;min-height:115px;background:repeating-linear-gradient(#fbfaf5 0 28px,#e9e5db 29px 30px);color:#65615a;font-family:serif;line-height:1.8;transform:rotate(-.4deg)}
+.voice-wave{height:58px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;letter-spacing:7px;color:#6e8d7c;font-size:20px;margin-bottom:14px}
+.empty-state{grid-column:1/-1;padding:56px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+@media(max-width:850px){.idea-board{grid-template-columns:1fr}.idea-image{height:160px}}.modal h2{margin:0 0 8px}.choice{padding:12px;border:1px solid var(--line);border-radius:11px;margin:8px 0;cursor:pointer}.choice:hover,.choice.chosen{background:#f2f7f3;border-color:#a7cbb4}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#202522;color:white;border-radius:99px;padding:10px 18px;display:none;z-index:30}.toast.show{display:block}
+@media(max-width:1050px){.layout{grid-template-columns:170px 1fr}.editor{grid-template-columns:180px minmax(260px,1fr)}.editor-right{grid-column:1/-1}.planner{grid-template-columns:180px 1fr}.planner .detail{grid-column:1/-1}}
+@media(max-width:760px){.app{margin:0;border-radius:0}.layout{display:block}.sidebar{display:flex;overflow:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.nav{width:auto;white-space:nowrap;padding:9px}.navsep{display:none}.main{padding:20px 15px}.grid.two,.grid.three,.calendar-layout,.planner,.editor{grid-template-columns:1fr}.editor-left{order:2}.editor-right{order:3}.pagehead h1{font-size:25px}}
+
+/* 灵感收集：统一卡片骨架，避免不同素材类型造成高度跳跃 */
+.idea-filters{align-items:center;gap:12px;margin:22px 0 20px!important}
+.idea-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.idea-card-unified{display:flex;align-items:center;gap:14px;min-height:116px;padding:14px;border-radius:14px;box-sizing:border-box}
+.idea-card-unified:hover{transform:translateY(-1px);box-shadow:0 5px 16px #2025220a}
+.idea-card-unified .idea-card-body{padding:0;min-width:0;flex:1}
+.idea-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.idea-card-heading b{font-size:15px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.idea-card-heading .tag{flex:none;margin-top:1px}
+.idea-card-unified .idea-excerpt{font-size:13px;line-height:1.55;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.idea-card-unified small{margin-top:8px;font-size:11px}
+.idea-thumb{width:76px;height:76px;flex:none;border-radius:11px;display:grid;place-items:center;overflow:hidden}
+.idea-thumb>span{font-size:26px;line-height:1;color:#52625b}
+.image-thumb{background:linear-gradient(145deg,#dce5e1,#9eb2aa 58%,#647c73)}
+.image-thumb>span{color:#fff;font-size:30px;text-shadow:0 1px 4px #0003}
+.link-thumb{background:#f1f3f2}
+.link-thumb>span{font-size:30px}
+.paper-thumb{background:repeating-linear-gradient(#fbfaf5 0 17px,#e9e5db 18px 19px);border:1px solid #eee9df}
+.paper-thumb>span{font-family:serif}
+.voice-thumb{background:#edf2ef}
+.voice-thumb>span{font-size:13px;letter-spacing:2px;color:#668574}
+.text-thumb{background:#f1f3f2}
+.idea-board .empty-state{display:none}
+@media(max-width:850px){.idea-board{grid-template-columns:1fr}.idea-card-unified{min-height:100px}.idea-thumb{width:64px;height:64px}}
+
+
+/* Story workspace refinements */
+.ownership-box{background:#f5f7f5;border-radius:11px;padding:11px;margin-top:10px}
+.ownership-box small{display:block;color:var(--muted);font-size:11px}
+.ownership-box b{display:block;font-size:13px;margin:2px 0 8px}
+.ownership-box p{font-size:11px;color:#7b837d;line-height:1.55;margin:4px 0 10px}
+.story-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.story-card{border:1px solid var(--line);border-radius:15px;padding:18px;background:#fff;display:flex;flex-direction:column;gap:12px;min-height:170px}
+.story-card.active{border-color:#a9cdb7;background:#fbfefc}
+.story-card .story-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.editor{grid-template-columns:220px minmax(360px,1fr) 270px;align-items:stretch}
+.editor-left,.editor-right{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 40px);overflow:auto}
+.editor-center{min-width:0}
+.toolbar{gap:6px;flex-wrap:wrap}
+.tool{padding:7px 10px;border:1px solid #e7e9e7;background:#f5f6f5;font-size:12px}
+.tool:hover{background:#e9eeeb}
+.rich-editor{min-height:490px;border:1px solid var(--line);border-radius:12px;padding:18px;line-height:1.9;outline:none;white-space:pre-wrap}
+.rich-editor:focus{border-color:#8eb9e8;box-shadow:0 0 0 2px #8eb9e822}
+.rich-editor:empty:before{content:attr(data-placeholder);color:#a0a5a1}
+.reference-tabs{display:flex;gap:4px;margin:12px 0;padding:4px;background:#f0f2f0;border-radius:10px}
+.reference-tabs button{flex:1;padding:7px 3px;border-radius:7px;font-size:12px;color:#6b716d}
+.reference-tabs button.active{background:white;color:#202522;font-weight:700;box-shadow:0 1px 4px #0000000a}
+.reference-list{display:flex;flex-direction:column;gap:7px}
+.reference-row{width:100%;text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:white}
+.reference-row b{display:block;font-size:13px}
+.reference-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.5}
+.selection-ref{background:#edf5ff;border-radius:10px;padding:10px;margin:10px 0}
+.selection-ref p{font-size:12px;line-height:1.5;margin:6px 0;max-height:70px;overflow:auto}
+.setting-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.character-grid,.asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.character-card{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff;min-width:0}
+.character-card .portrait{height:100px;border-radius:9px;background:#f0f2f0;display:grid;place-items:center;overflow:hidden;margin-bottom:10px;color:#8b938d}
+.character-card img,.asset-card img{width:100%;height:100%;object-fit:cover}
+.asset-card{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.asset-card .asset-preview{height:120px;background:#f0f2f0;display:grid;place-items:center;color:#89928c}
+.asset-card .asset-info{padding:10px;font-size:13px}
+.outline-flow{display:flex;flex-direction:column;gap:0;border-left:2px solid #e4e9e5;margin:16px 0 16px 10px;padding-left:18px}
+.outline-stage{position:relative;padding:12px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:white}
+.outline-stage:before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#91b6a0;left:-24px;top:19px}
+.outline-stage b{display:block;margin-bottom:6px}
+.outline-stage textarea{min-height:72px;border:0;background:#f8f9f8;padding:9px}
+.outline-chapter-row{display:grid;grid-template-columns:42px minmax(120px,1fr) minmax(150px,2fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.outline-chapter-row .chapter-index{color:#9aa19c;font-size:12px}
+@media(max-width:1100px){.editor{grid-template-columns:190px minmax(0,1fr)}.editor-right{grid-column:2;position:static;max-height:none}.story-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.editor{grid-template-columns:1fr}.editor-left,.editor-right{position:static;max-height:none}.story-list,.character-grid,.asset-grid{grid-template-columns:1fr}}
+
+
+/* V4：故事与作品、编辑器交互细节 */
+.story-doc-list{display:flex;flex-direction:column;gap:9px;padding:2px}
+.story-doc-list .item{padding:11px 14px;min-height:62px}
+.story-doc-list .item small{margin-top:2px}
+.toolbar{gap:6px;padding-bottom:10px;margin-bottom:12px}
+.toolbar .tool{width:38px;height:36px;padding:0;justify-content:center;gap:0;border-radius:9px}
+.toolbar .tool span{display:none}
+.toolbar .tool .lucide{width:17px;height:17px}
+.editor-left .treeitem{padding:7px 10px;margin:2px 0}
+.editor-left .treeitem.chapter-item{margin-left:13px;font-size:13px}
+.editor-left .treeitem.outline-item{font-weight:650;margin:7px 0 10px}
+.quick-save-destination{font-size:12px;color:#6d7770;background:#f5f7f5;border-radius:9px;padding:9px 12px;margin-top:12px}
+.selection-float{position:fixed;z-index:10000;display:none;padding:5px;background:#202522;border-radius:9px;box-shadow:0 5px 20px #0002}
+.selection-float button{border:0;background:transparent;color:#fff;padding:7px 11px;font-size:12px;font-weight:650;cursor:pointer}
+
+
+
+/* V6：文档目录层级与新增入口整理 */
+.story-directory-title{font-size:16px;font-weight:700;color:#68716b;padding:2px 8px 13px;margin-bottom:3px;border-bottom:1px solid #eceeeb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-left .panel-heading{margin:10px 0 13px}
+.tree-section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0 5px}
+.tree-section-title{display:flex;align-items:center;gap:7px;font-weight:650;padding:7px 10px;margin:0;cursor:default}
+.tree-section-title:hover{background:transparent;color:inherit}
+.tree-add{width:27px;height:27px;flex:0 0 27px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#606a63;display:grid;place-items:center;transition:.15s}
+.tree-add:hover{background:#f0f4f1;border-color:#cbd8ce;color:#202522}
+.tree-add svg{width:14px;height:14px}
+.tree-divider{margin:12px 0 11px}
+.editor-left .treeitem.outline-item{margin:3px 0 4px;font-weight:550}
+.editor-left.is-collapsed .story-directory-title{display:none}
+
+/* V5：编辑器左右侧栏可手动折叠 */
+.editor{grid-template-columns:220px minmax(360px,1fr) 270px;transition:grid-template-columns .22s ease}
+.editor.collapsed-left{grid-template-columns:44px minmax(360px,1fr) 270px}
+.editor.collapsed-right{grid-template-columns:220px minmax(360px,1fr) 44px}
+.editor.collapsed-left.collapsed-right{grid-template-columns:44px minmax(360px,1fr) 44px}
+.editor-left,.editor-right{min-width:0;transition:padding .2s ease}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.panel-toggle{width:28px;height:28px;flex:0 0 28px;border:1px solid #e5e8e5;border-radius:8px;background:#fff;color:#515a54;display:grid;place-items:center;cursor:pointer}
+.panel-toggle svg{width:15px;height:15px}
+.editor-left.is-collapsed,.editor-right.is-collapsed{padding:8px 6px;overflow:hidden}
+.editor-left.is-collapsed>*:not(.panel-heading),.editor-right.is-collapsed>*:not(.panel-heading){display:none}
+.editor-left.is-collapsed .panel-heading,.editor-right.is-collapsed .panel-heading{justify-content:center;margin:0}
+.editor-left.is-collapsed .panel-heading strong,.editor-right.is-collapsed .panel-heading strong{display:none}
+.editor-left.is-collapsed .panel-toggle,.editor-right.is-collapsed .panel-toggle{width:30px;height:34px}
+.chapter-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chapter-actions .btn{font-size:12px;padding:7px 9px}
+@media(max-width:1100px){.editor.collapsed-left{grid-template-columns:44px minmax(0,1fr)}.editor.collapsed-right{grid-template-columns:220px minmax(0,1fr)}.editor.collapsed-left.collapsed-right{grid-template-columns:44px minmax(0,1fr)}.editor-right{grid-column:2}.editor-right.is-collapsed{grid-column:2}}
+@media(max-width:760px){.editor,.editor.collapsed-left,.editor.collapsed-right,.editor.collapsed-left.collapsed-right{grid-template-columns:1fr}.editor-left.is-collapsed,.editor-right.is-collapsed{height:44px;grid-column:auto}}
+
+
+/* V8 Home workspace refresh */
+.home-overview{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(520px,1.5fr);gap:22px;margin:24px 0 34px;align-items:stretch}
+.home-calendar-panel,.home-plan-panel{background:#fff;border:1px solid var(--line,#e7e9e7);border-radius:18px;padding:22px;min-width:0}
+.home-calendar-head,.home-section-head,.home-continue-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.home-calendar-head h2,.home-section-head h2,.home-continue-head h2{font-size:20px;margin:5px 0 0}
+.home-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:20px}
+.home-weekday{text-align:center;color:#89928e;font-size:12px;padding:7px 0}
+.home-day{position:relative;min-height:38px;border:0;border-radius:10px;background:#f7f8f7;color:#35413b;cursor:pointer;font:inherit}
+.home-day:hover{background:#eaf3ed}.home-day.selected{background:#e5f2e9;color:#187346;font-weight:700}
+.home-day i,.home-calendar-foot i{display:block;width:5px;height:5px;border-radius:50%;background:#63a982;margin:3px auto 0}
+.home-calendar-foot{display:flex;justify-content:space-between;align-items:center;margin-top:17px;padding-top:15px;border-top:1px solid #eef0ee;color:#89928e;font-size:12px}
+.home-calendar-foot span{display:flex;align-items:center;gap:6px}.home-calendar-foot i{margin:0}
+.text-link{border:0;background:transparent;color:#327b58;font-weight:650;cursor:pointer;font-size:13px;padding:5px}
+.home-mode-switch{display:flex;gap:5px;background:#f3f5f3;padding:4px;border-radius:11px;width:max-content;margin:18px 0 13px}
+.home-mode-switch button{border:0;background:transparent;padding:8px 15px;border-radius:8px;color:#78827c;font:inherit;font-size:13px;cursor:pointer}
+.home-mode-switch button.active{background:#fff;color:#202722;box-shadow:0 1px 4px #17251a12;font-weight:700}
+.home-task-list{display:flex;flex-direction:column;gap:9px}
+.home-task-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid #eceeec;border-radius:12px;background:#fff;min-width:0}
+.home-task-main{min-width:0}.home-task-main b{font-size:14px}.home-task-meta{font-size:12px;color:#929b95;margin-top:6px}
+.home-task-side{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.home-deadline{font-size:12px;color:#718078;white-space:nowrap}.home-deadline.danger{color:#c45a4c;font-weight:700}.home-deadline.warning{color:#b17a2e;font-weight:650}
+.home-plan-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #eff1ef}
+.home-empty{padding:26px 12px;text-align:center;color:#929b95;background:#f8f9f8;border-radius:12px;font-size:13px}
+.home-continue-head{margin:28px 0 14px}
+.home-story-list{display:flex;flex-wrap:wrap;gap:16px}.home-story-list .story-card{margin:0;min-width:260px;max-width:400px;flex:1}
+.home-recent-section{margin-top:34px}.home-recent-section .home-continue-head{margin-bottom:17px}
+.home-recent-section .home-continue-head p{margin:6px 0 0;font-size:13px}
+.home-recent-list{display:flex;flex-direction:column;gap:14px}
+.home-recent-card{display:flex;align-items:center;gap:18px;padding:20px 22px;border:1px solid #e8ebe8;border-radius:16px;background:#fff;cursor:pointer;transition:border-color .18s,transform .18s}
+.home-recent-card:hover{border-color:#b9d7c4;transform:translateY(-1px)}
+.home-recent-icon{width:46px;height:46px;flex:0 0 46px;border-radius:13px;background:#f0f4f1;color:#708d7b;display:grid;place-items:center}
+.home-recent-copy{min-width:0;flex:1}.home-recent-copy b{display:block;font-size:15px}.home-recent-copy span{display:block;color:#8b9690;font-size:12px;margin-top:5px}
+.home-recent-copy p{font-size:12px;color:#8b9690;margin:7px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:760px}
+.home-recent-arrow{color:#9aa49d;font-size:18px;margin-left:3px}
+@media(max-width:1050px){.home-overview{grid-template-columns:1fr}.home-calendar-panel{max-width:none}.home-story-list .story-card{max-width:none}}
+@media(max-width:650px){.home-calendar-panel,.home-plan-panel{padding:16px}.home-task-card{align-items:flex-start}.home-task-side{flex-direction:column;align-items:flex-end;gap:6px}.home-recent-card{padding:15px;gap:12px}.home-recent-icon{width:38px;height:38px;flex-basis:38px}.home-recent-card .tag{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><span class="brand-mark"><svg class="lucide" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 0 0-10.8-10.8"/><path d="M4.6 9A8 8 0 0 0 15.4 19.8"/><path d="M4.2 4.2l2 2"/><path d="M17.8 17.8l2 2"/></svg></span><div>CREATIVE SPACE<small>PERSONAL CREATION UNIVERSE</small></div></div><div class="topright"><span title="搜索"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span title="通知"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span title="设置"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"/></svg></span><span class="pill">交互原型 V2</span></div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<button class="nav active" data-page="home"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>创作首页</button>
+<button class="nav" data-page="ideas"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M8.2 14.5A7 7 0 1 1 15.8 14.5c-.9.7-1.3 1.6-1.5 2.5h-4.6c-.2-.9-.6-1.8-1.5-2.5Z"/></svg></span>灵感收集</button>
+<button class="nav" data-page="threads"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/><path d="M18 15v-3a3 3 0 0 0-3-3H9"/></svg></span>创作脉络</button>
+<button class="nav" data-page="worlds"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg></span>世界档案</button>
+<button class="nav" data-page="stories"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/></svg></span>故事与作品</button>
+<button class="nav" data-page="materials"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>参考素材</button>
+<button class="nav" data-page="calendar"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>创作日历</button>
+<div class="navsep"></div><button class="nav" id="quickNav"><span class="ico"><svg class="lucide" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>快速记录</button>
+</aside>
+<main class="main" id="main"></main>
+</div></div>
+<div class="modalback" id="modalback"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
+<script>
+
+const ICONS = {'orbit': '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a8 8 0 0 0-10.8-10.8"/><path d="M4.6 9A8 8 0 0 0 15.4 19.8"/><path d="M4.2 4.2l2 2"/><path d="M17.8 17.8l2 2"/>', 'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', 'bell': '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>', 'settings': '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"/>', 'home': '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>', 'lightbulb': '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M8.2 14.5A7 7 0 1 1 15.8 14.5c-.9.7-1.3 1.6-1.5 2.5h-4.6c-.2-.9-.6-1.8-1.5-2.5Z"/>', 'workflow': '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/><path d="M18 15v-3a3 3 0 0 0-3-3H9"/>', 'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/>', 'book': '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/>', 'image': '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>', 'calendar': '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', 'plus': '<path d="M12 5v14M5 12h14"/>', 'plus-circle': '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>', 'arrow-left': '<path d="m15 18-6-6 6-6"/><path d="M20 12H9"/>', 'arrow-right': '<path d="M4 12h16"/><path d="m13 5 7 7-7 7"/>', 'bold': '<path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/>', 'italic': '<path d="M19 4h-9M14 20H5M15 4 9 20"/>', 'heading': '<path d="M6 4v16M18 4v16M6 12h12"/>', 'list': '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>', 'quote': '<path d="M3 21c3 0 5-2 5-5V5H3v7h3"/><path d="M14 21c3 0 5-2 5-5V5h-5v7h3"/>', 'bookmark': '<path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>', 'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>', 'link': '<path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/>', 'mic': '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>', 'file-plus': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/>', 'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'calendar-plus': '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v5M9.5 15.5h5"/>', 'upload': '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>', 'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>', 'map-pin': '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>', 'file-image': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 16l2-2 3 3 2-2 2 2"/>', 'waveform': '<path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/>'};
+function icon(name,size=18){const paths=ICONS[name]||ICONS['file-text'];return `<svg class="lucide" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`}
+const state={page:'home',editor:false,editorMode:'quick',selectedDoc:'第一章：改造日',selectedDate:15,month:12,year:2026,selectedTask:'上色与调整',homeTaskMode:'latest',filter:'全部',ideas:[
+{title:'如果记忆可以被修改',form:'文字',kind:'灵感',maturity:'探索中',date:'今天',body:'如果人类每天醒来，都会忘记昨天最重要的一件事呢？\n\n那么记忆管理会不会变成一种社会制度？'},
+{title:'一个奇怪的城市',form:'图片',kind:'摸鱼',maturity:'未整理',date:'昨天',body:'城市氛围参考'},
+{title:'陌生人的一句话',form:'文字',kind:'随手创作',maturity:'草稿',date:'11月15日',body:'如果一个人忘记了昨天，他还是昨天的那个人吗？'}],
+threads:[{name:'关于记忆的那些想法',items:['如果记忆可以被修改','记忆编辑员的职业','未来城市草图','记忆管理局的制度'],branches:['《记忆管理局》','《失去昨天的人》']}],
+tasks:[{name:'完成草稿',date:15,dateFull:'2026-12-15',time:'上午',duration:'',materials:['城市建筑参考','记忆管理公告参考'],reminder:'',status:'已安排',createdAt:'2026-11-16T09:00:00'},{name:'上色与调整',date:null,dateFull:'',time:'',duration:'',materials:[],reminder:'',status:'待安排',createdAt:'2026-11-17T10:00:00'},{name:'检查细节',date:null,dateFull:'',time:'',duration:'',materials:[],reminder:'',status:'待安排',createdAt:'2026-11-15T15:00:00'}],
+docs:['序章','第一章：改造日','第二章：记忆编辑员'],materials:['城市建筑参考','记忆管理公告参考'],links:[],stories:[{id:'story-1',name:'改造日',world:'改造日',status:'创作中',docs:['序章','第一章：改造日','第二章：记忆编辑员']}],activeStoryId:'story-1',referenceTab:'人物',selectionSnippet:'',settingAssets:{'人物设定':[],'世界背景':[]}};
+
+Object.assign(state,{
+  leftPanelCollapsed:false,
+  rightPanelCollapsed:false,
+  quickAssociation:null,
+  editorUnlinked:false,
+  docType:'正文',
+  docContents:{'第一章：改造日':'城市在清晨六点准时醒来。\n所有建筑的外墙同时亮起，街道上的屏幕开始播放今天的记忆管理公告。','第二章：记忆编辑员':'今天是第一天。','序章':'','大纲':{premise:'记忆可以被编辑之后，社会会变成什么样？',theme:'记忆、身份与控制',beginning:'主角发现自己的记忆出现缺口。',middle:'主角接触记忆管理局，发现制度背后的秘密。',climax:'主角必须决定是否公开真相。',ending:'主角做出选择，并承担代价。',chapters:[['序章','日常世界出现异常'],['第一章：改造日','记忆管理制度进入日常生活'],['第二章：记忆编辑员','主角遇见关键人物']] }},
+  characters:[{name:'主角',role:'故事主视角',desc:'对记忆管理制度产生怀疑的普通居民。'},{name:'记忆编辑员',role:'关键人物',desc:'负责检查、修订与归档记忆的人。'}],
+  selectedCharacter:'主角',
+  worldSettings:[{type:'制度',name:'记忆管理局',desc:'负责管理、审核和修订公民记忆的公共机构。'},{type:'地点',name:'中央记忆管理中心',desc:'记忆管理局的核心办公与档案设施。'},{type:'规则',name:'每日记忆归档',desc:'居民每日醒来后需完成前一日记忆归档。'},{type:'组织',name:'记忆监察署',desc:'监督记忆编辑流程与制度执行。'}]
+});
+
+const main=document.getElementById('main');
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function go(p){state.page=p;state.editor=false;document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===p));render()}
+function header(title,sub,action=''){return `<div class="pagehead"><div><h1>${title}</h1><p class="sub">${sub||''}</p></div>${action}</div>`}
+function card(title,sub,tag=''){return `<div class="item"><div><strong>${title}</strong><small>${sub||''}</small></div>${tag?`<span class="tag">${tag}</span>`:''}</div>`}
+function openModal(title,body,foot=''){document.getElementById('modal').innerHTML=`<div class="row"><h2>${title}</h2><button class="btn small" onclick="closeModal()">关闭</button></div>${body}${foot}`;document.getElementById('modalback').classList.add('show')}
+function closeModal(){document.getElementById('modalback').classList.remove('show');document.getElementById('modal').classList.remove('capture-modal')}
+
+function startEditor(mode='quick',title='未命名片段'){
+  state.editor=true;state.editorMode=mode;state.editTitle=title;
+  const quickLines=['脑洞、为啥不能、自动转文字。','喜报!重新开始动笔了','啊!每天关在家里码字、确诊为，闭家锁','我写文你就闹心吧','我不是拖更我在构思'];
+  state.quickPlaceholder=quickLines[Math.floor(Math.random()*quickLines.length)];
+  const saved=state.docContents[title];
+  state.editBody=typeof saved==='string'?saved:(state.ideas.find(x=>x.title===title)?.body||'');
+  if(title==='大纲')state.docType='大纲';
+  else if(['人物设定','世界背景','剧情构思'].includes(title))state.docType=title;
+  else state.docType='正文';
+  render();
+}
+function switchEditorMode(mode){
+  if(mode===state.editorMode)return;
+  if(mode==='quick' && String(state.editBody||'').includes('<')){
+    const tmp=document.createElement('div');tmp.innerHTML=state.editBody;state.editBody=tmp.innerText||tmp.textContent||'';
+  }
+  if(mode==='full' && state.editorMode==='quick'){
+    // 未建立故事关联：升级为一份全新的空白文档，不带入片段正文。
+    const linkedStoryName=state.quickAssociation?.storyName||'';
+    if(linkedStoryName){
+      const target=state.stories.find(s=>s.name===linkedStoryName);
+      if(target){
+        state.activeStoryId=target.id;
+        const targetDoc=(target.docs||[]).includes(state.selectedDoc)?state.selectedDoc:((target.docs||[])[0]||'未命名文档');
+        state.selectedDoc=targetDoc;
+        state.editTitle=targetDoc;
+        state.docType='正文';
+        state.editBody=typeof state.docContents[targetDoc]==='string'?state.docContents[targetDoc]:'';
+        state.editorUnlinked=false;
+      }else{
+        createBlankUpgradeDocument();
+      }
+    }else{
+      createBlankUpgradeDocument();
+    }
+    state.editorMode='full';
+    state.quickAssociation=null;
+    toast(linkedStoryName?'已进入关联故事文档':'已创建新的空白文档');
+    render();
+    return;
+  }
+  state.editorMode=mode;
+  toast(mode==='quick'?'已切换为轻量快速片段':'已切换编辑模式');
+  render();
+}
+function createBlankUpgradeDocument(){
+  state.editTitle='未命名文档';
+  state.selectedDoc='未命名文档';
+  state.docType='正文';
+  state.editBody='';
+  state.editorUnlinked=true;
+}
+function saveEditor(){
+  const title=state.editTitle||'未命名片段';
+  if(state.docType==='大纲'){
+    state.docContents[title]=readOutlineForm();
+  }else{
+    state.docContents[title]=state.editBody||'';
+    if(state.docType==='正文'&&!state.editorUnlinked&&activeStory()&&!activeStory().docs.includes(title)){activeStory().docs.push(title);state.docs=activeStory().docs;}
+    let old=state.ideas.find(x=>x.title===title);
+    if(old)old.body=state.editBody;
+    else if(state.editorMode==='quick')state.ideas.unshift({title,form:'文字',kind:'随手创作',maturity:'草稿',date:'刚刚',body:state.editBody});
+  }
+  const wasQuick=state.editorMode==='quick';
+  state.editor=false;
+  if(wasQuick){state.page='ideas';state.filter='全部';toast('片段已保存到灵感收集');}
+  else toast('内容已保存');
+  render();
+}
+function readOutlineForm(){
+ const ids=['outlinePremise','outlineTheme','outlineBeginning','outlineMiddle','outlineClimax','outlineEnding'];
+ const keys=['premise','theme','beginning','middle','climax','ending'];
+ let out={};ids.forEach((id,i)=>out[keys[i]]=document.getElementById(id)?.value||'');
+ out.chapters=[...document.querySelectorAll('.outline-chapter-row')].map(el=>[el.querySelector('.chapter-name').value,el.querySelector('.chapter-note').value]);
+ return out;
+}
+function persistEditorDraft(){
+ if(!state.editor)return;
+ if(state.docType==='大纲')state.docContents[state.editTitle||'大纲']=readOutlineForm();
+ else state.docContents[state.editTitle||'未命名文档']=state.editBody||'';
+}
+function switchDoc(name,type){
+ persistEditorDraft();
+ state.selectedDoc=name;state.editTitle=name;state.docType=type||inferDocType(name);
+ const saved=state.docContents[name];state.editBody=typeof saved==='string'?saved:'';
+ render();
+}
+function inferDocType(name){
+ if(name==='大纲'||name.includes('大纲'))return '大纲';
+ if(name.includes('人物'))return '人物设定';
+ if(name.includes('世界'))return '世界背景';
+ if(name.includes('剧情'))return '剧情构思';
+ return '正文';
+}
+function setDocType(type){
+ persistEditorDraft();
+ state.docType=type;
+ const names={'正文':state.selectedDoc||'第一章：改造日','大纲':'大纲','人物设定':'人物设定','世界背景':'世界背景','剧情构思':'剧情构思'};
+ state.editTitle=names[type];
+ if(type==='大纲'&&!state.docContents['大纲'])state.docContents['大纲']={premise:'',theme:'',beginning:'',middle:'',climax:'',ending:'',chapters:[]};
+ if(type!=='大纲'&&typeof state.docContents[state.editTitle]!=='string')state.docContents[state.editTitle]='';
+ state.editBody=state.docContents[state.editTitle]||'';
+ render();
+}
+function addOutlineChapter(){
+ const wrap=document.getElementById('outlineChapters');
+ const row=document.createElement('div');row.className='outline-chapter-row';
+ row.innerHTML='<span class="chapter-index">新</span><input class="chapter-name" placeholder="章节名称"><input class="chapter-note" placeholder="本章核心事件"><button class="btn small" onclick="openChapterFromOutline(this)">写正文</button>';
+ wrap.appendChild(row);
+}
+function openChapterFromOutline(btn){
+ const name=btn.closest('.outline-chapter-row').querySelector('.chapter-name').value||'未命名章节';
+ persistEditorDraft();
+ if(!state.docs.includes(name))state.docs.push(name);if(activeStory()&&!activeStory().docs.includes(name))activeStory().docs.push(name);
+ state.selectedDoc=name;state.editTitle=name;state.docType='正文';state.editBody=state.docContents[name]||'';
+ render();
+}
+
+function applyRichFormat(command,value=null){
+ const el=document.getElementById('editBody');if(!el)return;
+ el.focus();
+ if(command==='formatBlock')document.execCommand(command,false,value||'p');
+ else document.execCommand(command,false,null);
+ state.editBody=el.innerHTML;
+}
+function openBatchWorldSettings(){
+ openModal('批量整理世界设定',`<p class="muted">每行一条设定，按「类型｜名称｜内容」填写。</p><textarea id="batchWorld" style="min-height:190px" placeholder="制度｜记忆管理局｜负责管理和修订公民记忆&#10;地点｜中央记忆管理中心｜记忆管理局的核心办公设施"></textarea>`,`<button class="btn primary" onclick="batchSaveWorldSettings()">批量创建</button>`);
+}
+function batchSaveWorldSettings(){
+ const raw=document.getElementById('batchWorld').value.trim();if(!raw){toast('请先粘贴设定内容');return}
+ let count=0;raw.split(/\n+/).forEach(line=>{const p=line.split(/[｜|]/).map(x=>x.trim());if(p[1]){state.worldSettings.push({type:p[0]||'设定',name:p[1],desc:p[2]||''});count++}});
+ closeModal();render();toast('已整理 '+count+' 条世界设定');
+}
+function applyFormat(kind){
+ const el=document.getElementById('editBody');if(!el)return;
+ const a=el.selectionStart,b=el.selectionEnd,txt=el.value,selected=txt.slice(a,b)||'';
+ if(!selected){toast('先选中需要调整的文字');return}
+ const wrappers={bold:[selected,selected],italic:[selected,selected],heading:[selected,selected],list:[selected,selected],quote:[selected,selected],highlight:[selected,selected]};
+ const next=txt.slice(0,a)+wrappers[kind][0]+wrappers[kind][1]+txt.slice(b);
+ el.value=next;state.editBody=next;el.focus();el.setSelectionRange(a,a+selected.length);
+ toast('已保留选区；请使用上方明确标注的格式工具');
+}
+function openCharacterPicker(){
+ openModal('选择关联人物',`<p class="muted">关联的是这份文档重点涉及的人物，不代表整章只出现这些人物。</p>${state.characters.map(c=>`<div class="choice" onclick="state.selectedCharacter='${c.name}';closeModal();render()"><b>${c.name}</b><div class="tiny">${c.role}</div></div>`).join('')}<button class="btn" onclick="openNewCharacter()">＋ 新建人物设定</button>`);
+}
+function openNewCharacter(){
+ openModal('新建人物设定','<label class="fieldlabel">人物名称</label><input id="newCharName" placeholder="人物名称"><label class="fieldlabel">身份 / 角色</label><input id="newCharRole" placeholder="人物身份"><label class="fieldlabel">人物设定</label><textarea id="newCharDesc" placeholder="外貌、性格、动机、背景等"></textarea><label class="fieldlabel">人物图片 / 插画（可选）</label><input id="newCharImage" type="file" accept="image/*">','<button class="btn primary" onclick="saveNewCharacter()">保存人物</button>');
+}
+function saveNewCharacter(){
+ const name=document.getElementById('newCharName').value;if(!name){toast('请填写人物名称');return}
+ const file=document.getElementById('newCharImage')?.files[0];
+ const save=(image='')=>{state.characters.push({name,role:document.getElementById('newCharRole').value||'待补充',desc:document.getElementById('newCharDesc').value||'',image,images:[]});state.selectedCharacter=name;closeModal();render();toast('人物设定已创建并关联')};
+ if(file){const reader=new FileReader();reader.onload=()=>save(reader.result);reader.readAsDataURL(file)}else save();
+}
+function openCharacterDetail(){
+ const c=state.characters.find(x=>x.name===state.selectedCharacter);
+ if(!c)return;
+ openModal(c.name,`<span class="tag green">${c.role}</span><p style="line-height:1.9">${c.desc}</p><p class="tiny">这里展示世界档案中的人物设定，可从此处继续编辑或跳转到人物设定文档。</p>`,`<button class="btn" onclick="closeModal();switchDoc('人物设定','人物设定')">打开人物设定文档</button>`);
+}
+function openWorldSettingPicker(){
+ openModal('查阅世界设定',`<p class="muted">地点、制度、组织、规则和物品不会默认绑定到章节。写到哪里，需要时再查阅或插入。</p>${state.worldSettings.map((x,i)=>`<div class="choice" onclick="showWorldSetting(${i})"><span class="tag">${x.type}</span><b style="margin-left:8px">${x.name}</b><div class="tiny">${x.desc}</div></div>`).join('')}`);
+}
+function showWorldSetting(i){
+ const x=state.worldSettings[i];
+ openModal(x.name,`<span class="tag">${x.type}</span><p style="line-height:1.9">${x.desc}</p><p class="tiny">来自世界档案「改造日」</p>` ,'<button class="btn primary" onclick="insertWorldReference('+i+')">插入设定引用</button>');
+}
+function insertWorldReference(i){
+ const x=state.worldSettings[i],el=document.getElementById('editBody');
+ if(el){
+   const ref='【'+x.name+'】';
+   if(el.isContentEditable){el.focus();document.execCommand('insertText',false,ref);state.editBody=el.innerHTML}
+   else{const a=el.selectionStart,b=el.selectionEnd;el.setRangeText(ref,a,b,'end');state.editBody=el.value}
+ }
+ closeModal();toast('已插入设定引用：'+x.name);
+}
+function editorView(){
+ const full=state.editorMode==='full';
+ if(!full){
+  return `<div class="row" style="margin-bottom:22px"><button class="btn" onclick="state.editor=false;render()">← 返回创作空间</button><span class="pill">自动保存已开启</span></div>
+  <div style="max-width:850px;margin:35px auto">
+   <div class="row"><span class="tag blue">快速片段 · 自由记录</span><span class="tiny">无需选择故事、世界或分类</span></div>
+   <input id="editTitle" class="editor-title" style="width:100%;border-bottom:1px solid var(--line)" value="${esc(state.editTitle||'')}" placeholder="给这段记录起个标题（可选）">
+   <textarea id="editBody" style="min-height:360px;border:1px solid var(--line);padding:18px" placeholder="${esc(state.quickPlaceholder||'')}">${esc(state.editBody||'')}</textarea>
+   <div class="quick-save-destination">保存位置：灵感收集 · 快速片段</div>
+   <div class="row" style="margin-top:12px"><span class="tiny">字数：${(state.editBody||'').length} · 草稿编辑中</span><button class="btn" onclick="openQuickLinks()">可选：添加关联</button></div>
+   <div class="row" style="margin-top:22px"><button class="btn" onclick="switchEditorMode('full')">升级为完整文档 →</button><button class="btn primary" onclick="saveEditor()">保存到灵感收集</button></div>
+  </div>`;
+ }
+ const typeTabs=['正文','大纲','人物设定','世界背景','剧情构思'];
+ const outline=state.docType==='大纲';
+ const setting=state.docType==='人物设定'||state.docType==='世界背景';
+ const docSaved=state.docContents[state.editTitle];
+ const outlineData=outline?(typeof docSaved==='object'&&docSaved?docSaved:state.docContents['大纲']):null;
+ const st=activeStory();
+ let centerContent='';
+ if(outline){
+  centerContent=`<div class="softcard"><b>故事核心</b><label class="fieldlabel">一句话梗概</label><textarea id="outlinePremise" style="min-height:65px">${esc(outlineData?.premise||'')}</textarea><label class="fieldlabel">主题 / 想讨论的问题</label><input id="outlineTheme" value="${esc(outlineData?.theme||'')}"></div>
+  <div class="section">故事结构</div><div class="outline-flow">
+  ${[['outlineBeginning','开端','建立主角、日常状态与最初异常',outlineData?.beginning],['outlineMiddle','发展','推动人物关系变化，逐步揭示冲突',outlineData?.middle],['outlineClimax','高潮','让核心矛盾集中爆发，迫使人物选择',outlineData?.climax],['outlineEnding','结局','呈现选择带来的结果与故事落点',outlineData?.ending]].map(x=>`<div class="outline-stage"><b>${x[1]}</b><span class="tiny">${x[2]}</span><textarea id="${x[0]}" placeholder="梳理这一阶段发生的关键事件">${esc(x[3]||'')}</textarea></div>`).join('')}</div>
+  <div class="row" style="margin:22px 0 10px"><b>章节顺序</b><button class="btn small" onclick="addOutlineChapter()">＋ 添加章节</button></div>
+  <div id="outlineChapters">${(outlineData?.chapters||[]).map((c,i)=>`<div class="outline-chapter-row"><span class="chapter-index">${String(i+1).padStart(2,'0')}</span><input class="chapter-name" value="${esc(c[0])}" placeholder="章节名称"><input class="chapter-note" value="${esc(c[1])}" placeholder="本章核心事件"><button class="btn small" onclick="openChapterFromOutline(this)">写正文</button></div>`).join('')}</div>`;
+ }else if(setting){
+  const people=state.docType==='人物设定';
+  const arr=people?state.characters:state.worldSettings;
+  const assets=state.settingAssets[state.docType]||[];
+  centerContent=`<div class="row setting-toolbar"><button class="btn small" onclick="${people?'openNewCharacter()':'openWorldSettingPicker()'}">＋ 新建设定</button><button class="btn small" onclick="${people?'openBatchCharacters()':'openBatchWorldSettings()'}">批量整理</button><button class="btn small" onclick="openSettingAssetUpload('${state.docType}')">＋ 添加图片 / 插画</button></div>
+  <div class="section">${people?'人物档案':'世界设定条目'}</div>
+  <div class="character-grid">${arr.map((x,i)=>`<article class="character-card" onclick="${people?`state.selectedCharacter='${esc(x.name)}';openCharacterDetail()`:`showWorldSetting(${i})`}">
+    <div class="portrait">${x.image?`<img src="${x.image}" alt="">`:'${icon("users",28)}'}</div><b>${esc(x.name)}</b><div class="tiny">${esc(people?(x.role||'人物'):x.type)}</div><p class="tiny">${esc(people?(x.desc||''):x.desc||'')}</p>
+  </article>`).join('')}</div>
+  <div class="divider"></div><div class="row"><b>图片与视觉参考</b><button class="btn small" onclick="openSettingAssetUpload('${state.docType}')">＋ 添加图片</button></div>
+  <div class="asset-grid" style="margin-top:12px">${assets.map(a=>`<div class="asset-card"><div class="asset-preview">${a.src?`<img src="${a.src}" alt="">`:'${icon("image",24)}'}</div><div class="asset-info">${esc(a.name)}</div></div>`).join('')||'<div class="tiny">暂无图片素材</div>'}</div>`;
+ }else{
+  const raw=state.editBody||'';
+  const safe=raw.includes('<')?raw:esc(raw).replace(/\n/g,'<br>');
+  centerContent=`<div class="toolbar">
+   <button class="tool" title="加粗" onclick="applyRichFormat('bold')">${icon("bold")}<span>加粗</span></button>
+   <button class="tool" title="斜体" onclick="applyRichFormat('italic')">${icon("italic")}<span>斜体</span></button>
+   <button class="tool" title="标题" onclick="applyRichFormat('formatBlock','h2')">${icon("heading")}<span>标题</span></button>
+   <button class="tool" title="项目列表" onclick="applyRichFormat('insertUnorderedList')">${icon("list")}<span>项目列表</span></button>
+   <button class="tool" title="引用" onclick="applyRichFormat('formatBlock','blockquote')">${icon("quote")}<span>引用</span></button>
+   <button class="tool" title="插入设定引用" onclick="openWorldSettingPicker()">${icon("bookmark")}<span>插入设定</span></button>
+  </div>
+  <div id="editBody" class="rich-editor" contenteditable="true" oncontextmenu="openSelectionLinkFromContext(event)" data-placeholder="${state.docType==='剧情构思'?'整理情节线索、冲突、伏笔与待解决的问题……':'在这里继续你的故事……'}">${safe}</div>
+  <div class="selection-float" id="selectionFloat"><button onmousedown="event.preventDefault()" onclick="selectEditorText()">＋ 加入参考</button></div>`;
+ }
+ return `<div class="row" style="margin-bottom:18px"><button class="btn" onclick="state.editor=false;render()">← 返回创作空间</button><span class="pill">自动保存已开启</span></div>
+ <div class="editor ${state.leftPanelCollapsed?'collapsed-left':''} ${state.rightPanelCollapsed?'collapsed-right':''}">
+ <aside class="editor-left ${state.leftPanelCollapsed?'is-collapsed':''}">
+ <div class="story-directory-title">《${esc(st?.name||'未命名故事')}》</div>
+ <div class="panel-heading"><strong>文档目录</strong><button class="panel-toggle" title="${state.leftPanelCollapsed?'展开文档目录':'收起文档目录'}" aria-label="${state.leftPanelCollapsed?'展开文档目录':'收起文档目录'}" onclick="toggleEditorPanel('left')">${icon(state.leftPanelCollapsed?'arrow-right':'arrow-left',15)}</button></div>
+ <div class="tree-section-head"><div class="treeitem tree-section-title">${icon("book",16)} 故事正文</div><button class="tree-add" title="新建章节" aria-label="新建章节" onclick="openCreateChapter()">${icon('plus',15)}</button></div>
+ ${(st?.docs||state.docs).map(d=>`<div class="treeitem chapter-item ${state.selectedDoc===d?'active':''}" onclick="switchDoc('${esc(d)}','正文')">${esc(d)}</div>`).join('')}
+ <div class="divider tree-divider"></div>
+ <div class="tree-section-head"><b>设定与构思文档</b><button class="tree-add" title="新建文档" aria-label="新建文档" onclick="openCreateDoc()">${icon('plus',15)}</button></div>
+ <div class="treeitem outline-item ${state.docType==='大纲'?'active':''}" onclick="switchDoc('大纲','大纲')">创作大纲</div>
+ ${['人物设定','世界背景','剧情构思'].map(x=>`<div class="treeitem ${state.docType===x?'active':''}" onclick="switchDoc('${x}','${x}')">${x}</div>`).join('')}
+ </aside>
+ <section class="editor-center">
+ <div class="tiny">${esc(st?.name||'故事')} / ${state.docType==='大纲'?'创作大纲':state.docType==='正文'?'故事正文':state.docType} / ${esc(state.editTitle||'未命名文档')}</div>
+ <div class="row" style="margin:8px 0 12px;flex-wrap:wrap"><h1 style="font-size:29px;margin:0">${esc(state.editTitle||'未命名文档')}</h1><span class="tag">${state.docType}</span></div>
+ <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:14px">${typeTabs.map(t=>`<button class="btn small ${state.docType===t?'soft':''}" onclick="setDocType('${t}')">${t}</button>`).join('')}</div>
+ ${centerContent}
+ <div class="row" style="margin-top:16px"><span class="tiny">字数：${outline?'结构化大纲':setting?'设定档案':(state.editBody||'').replace(/<[^>]*>/g,'').length} · 最后编辑：刚刚</span><div class="row"><button class="btn" onclick="switchEditorMode('quick')">切换为快速片段</button><button class="btn primary" onclick="saveEditor()">保存内容</button></div></div>
+ </section>
+ ${referencePanel()}
+ </div>`;
+}
+function openQuickLinks(){
+ const selectedThread=state.quickAssociation?.threadName||'暂不关联';
+ const selectedStory=state.quickAssociation?.storyName||'暂不关联';
+ openModal('可选关联',`<p class="muted">快速片段可以独立保存，也可以关联到已有故事。</p><label class="fieldlabel">关联到创作脉络</label><select id="quickThread"><option ${selectedThread==='暂不关联'?'selected':''}>暂不关联</option>${state.threads.map(t=>`<option ${selectedThread===t.name?'selected':''}>${t.name}</option>`).join('')}</select><label class="fieldlabel">关联到故事</label><select id="quickStory"><option ${selectedStory==='暂不关联'?'selected':''}>暂不关联</option>${state.stories.map(s=>`<option ${selectedStory===s.name?'selected':''}>${s.name}</option>`).join('')}</select>`,`<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="confirmQuickLinks()">确认</button>`);
+}
+function confirmQuickLinks(){
+ const threadName=document.getElementById('quickThread')?.value||'暂不关联';
+ const storyName=document.getElementById('quickStory')?.value||'暂不关联';
+ state.quickAssociation={threadName:threadName==='暂不关联'?'':threadName,storyName:storyName==='暂不关联'?'':storyName};
+ closeModal();
+ toast(state.quickAssociation.storyName?'已关联到故事':'已保存关联设置');
+}
+function toggleEditorPanel(side){
+ if(side==='left')state.leftPanelCollapsed=!state.leftPanelCollapsed;
+ if(side==='right')state.rightPanelCollapsed=!state.rightPanelCollapsed;
+ render();
+}
+function openCreateChapter(){
+ const st=activeStory();
+ if(!st){toast('请先创建故事');return}
+ openModal('新建章节',`<label class="fieldlabel">章节名称</label><input id="newChapterName" placeholder="输入章节名称，例如：第三章：新的开始">`,'<button class="btn primary" onclick="createChapter()">创建章节</button>');
+}
+function createChapter(){
+ const name=(document.getElementById('newChapterName')?.value||'').trim();
+ if(!name){toast('请填写章节名称');return}
+ const st=activeStory();
+ if(!st){toast('请先创建故事');return}
+ if((st.docs||[]).includes(name)){toast('章节名称已存在');return}
+ if(!st.docs)st.docs=[];st.docs.push(name);state.docs=st.docs;
+ state.selectedDoc=name;state.editTitle=name;state.docType='正文';state.editBody='';state.docContents[name]='';
+ closeModal();render();
+}
+function openCreateDoc(){
+ openModal('新建文档',`<label class="fieldlabel">文档名称</label><input id="docName" placeholder="例如：第四章、人物关系、世界规则"><label class="fieldlabel">文档类型</label><select id="docTypeSelect"><option>正文</option><option>大纲</option><option>人物设定</option><option>世界背景</option><option>剧情构思</option></select>`,'<button class="btn primary" onclick="createDoc()">创建并打开</button>');
+}
+function createDoc(){
+ const name=document.getElementById('docName').value;if(!name){toast('请填写文档名称');return}
+ const type=document.getElementById('docTypeSelect').value;
+ if(type==='正文'){const st=activeStory();if(st){if(!st.docs)st.docs=[];if(!st.docs.includes(name))st.docs.push(name);state.docs=st.docs;}else if(!state.docs.includes(name))state.docs.push(name);}
+ state.editTitle=name;state.selectedDoc=name;state.docType=type;state.editBody='';state.docContents[name]=type==='大纲'?{premise:'',theme:'',beginning:'',middle:'',climax:'',ending:'',chapters:[]}:'';
+ closeModal();render();
+}
+function esc(s){return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function activeStory(){return state.stories.find(x=>x.id===state.activeStoryId)||state.stories[0]}
+function openStorySwitcher(){
+ openModal('切换当前故事',state.stories.map(st=>`<button class="choice" onclick="switchStory('${st.id}');closeModal()"><b>《${esc(st.name)}》</b><div class="tiny">世界：${esc(st.world)} · ${st.docs.length} 份文档</div></button>`).join(''));
+}
+function openNewStory(){
+ openModal('新建故事',`<label class="fieldlabel">故事名称</label><input id="storyName" placeholder="输入故事名称"><label class="fieldlabel">所属世界</label><select id="storyWorld"><option>暂未关联</option><option>改造日</option></select><label class="fieldlabel">创作状态</label><select id="storyStatus"><option>构思中</option><option>创作中</option><option>暂存</option></select>`,`<button class="btn primary" onclick="createStory()">创建故事</button>`);
+}
+function createStory(){
+ const name=document.getElementById('storyName').value.trim();if(!name){toast('请填写故事名称');return}
+ const story={id:'story-'+Date.now(),name,world:document.getElementById('storyWorld').value,status:document.getElementById('storyStatus').value,docs:[]};
+ state.stories.push(story);state.activeStoryId=story.id;state.docs=[];state.selectedDoc='';closeModal();state.page='stories';state.editor=false;render();toast('故事已创建');
+}
+function switchStory(id){
+ const st=state.stories.find(x=>x.id===id);if(!st)return;
+ state.activeStoryId=id;state.docs=st.docs;state.selectedDoc=st.docs[0]||'';state.docType='正文';state.editTitle=state.selectedDoc||'创作大纲';state.editBody=state.docContents[state.editTitle]||'';render();
+}
+function openBatchCharacters(){
+ openModal('批量整理人物设定',`<p class="muted">每行一位人物，按「人物名称｜身份｜设定」填写；也可以先粘贴原始人物清单，再逐步补充。</p><textarea id="batchCharacters" style="min-height:190px" placeholder="主角｜故事主视角｜对记忆管理制度产生怀疑的普通居民&#10;记忆编辑员｜关键人物｜负责检查与归档记忆"></textarea>`,`<button class="btn primary" onclick="batchSaveCharacters()">批量创建</button>`);
+}
+function batchSaveCharacters(){
+ const raw=document.getElementById('batchCharacters').value.trim();if(!raw){toast('请先粘贴人物内容');return}
+ let count=0;raw.split(/\n+/).forEach(line=>{const p=line.split(/[｜|]/).map(x=>x.trim());if(!p[0])return;const old=state.characters.find(c=>c.name===p[0]);if(old){old.role=p[1]||old.role;old.desc=p[2]||old.desc}else state.characters.push({name:p[0],role:p[1]||'待补充',desc:p[2]||'',images:[]});count++});
+ closeModal();render();toast('已整理 '+count+' 位人物');
+}
+function addSettingAsset(type){
+ const name=prompt(type==='人物设定'?'图片 / 插画名称':'世界背景素材名称');if(!name)return;
+ state.settingAssets[type].push({name,kind:'图片',src:''});render();
+}
+function openSettingAssetUpload(type){
+ openModal('添加图片或插画',`<label class="fieldlabel">素材名称</label><input id="assetName" placeholder="例如：主角立绘 / 城市全景"><label class="fieldlabel">选择图片</label><input id="assetFile" type="file" accept="image/*">`,`<button class="btn primary" onclick="saveSettingAsset('${type}')">添加到设定</button>`);
+}
+function saveSettingAsset(type){
+ const f=document.getElementById('assetFile').files[0],name=document.getElementById('assetName').value.trim()||(f?.name||'未命名图片');
+ if(!f){state.settingAssets[type].push({name,kind:'图片',src:''});closeModal();render();return}
+ const reader=new FileReader();reader.onload=()=>{state.settingAssets[type].push({name,kind:'图片',src:reader.result});closeModal();render();toast('图片已加入设定素材')};reader.readAsDataURL(f);
+}
+function showSelectionFloat(){
+ const picked=window.getSelection()?.toString().trim()||'';
+ const pop=document.getElementById('selectionFloat');if(!pop)return;
+ if(!picked){pop.style.display='none';return}
+ const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+ const rect=sel.getRangeAt(0).getBoundingClientRect();
+ pop.style.display='block';
+ pop.style.left=Math.max(12,Math.min(window.innerWidth-150,rect.left+rect.width/2-55))+'px';
+ pop.style.top=Math.max(12,rect.top-42)+'px';
+}
+function selectEditorText(){
+ const el=document.getElementById('editBody');if(!el)return;
+ let picked='';
+ if(el.isContentEditable)picked=window.getSelection()?.toString().trim()||'';
+ else picked=el.value.slice(el.selectionStart,el.selectionEnd).trim();
+ if(!picked){toast('先在正文中选中一段文字');return}
+ state.selectionSnippet=picked;state.referenceTab='人物';const pop=document.getElementById('selectionFloat');if(pop)pop.style.display='none';openSelectionLink();
+}
+function openSelectionLinkFromContext(e){
+ const picked=window.getSelection()?.toString().trim()||'';
+ if(!picked)return;
+ e.preventDefault();state.selectionSnippet=picked;openSelectionLink();
+}
+function addSelectionAsReference(type,name){
+ const val=state.selectionSnippet;if(!val){toast('请先选择正文内容');return}
+ const key=state.editTitle+'::'+type+'::'+name;
+ state.links.push({key,text:val,type,name,story:activeStory()?.name||''});
+ toast('已关联到「'+name+'」');render();
+}
+function referencePanel(){
+ const tabs=['人物','世界','前文','素材'];
+ const tab=state.referenceTab||'人物';
+ let body='';
+ if(tab==='人物')body=state.characters.map(c=>`<button class="reference-row" onclick="openCharacterDetailByName('${esc(c.name)}')"><b>${esc(c.name)}</b><small>${esc(c.role||'人物设定')}</small></button>`).join('')||'<p class="tiny">暂无人物设定</p>';
+ if(tab==='世界')body=state.worldSettings.map((x,i)=>`<button class="reference-row" onclick="showWorldSetting(${i})"><b>${esc(x.name)}</b><small>${esc(x.type)} · ${esc(x.desc)}</small></button>`).join('');
+ if(tab==='前文')body=(activeStory()?.docs||[]).filter(d=>d!==state.editTitle).map(d=>`<button class="reference-row" onclick="insertPreviousChapter('${esc(d)}')"><b>${esc(d)}</b><small>打开或引用前文</small></button>`).join('')||'<p class="tiny">当前故事还没有其他章节</p>';
+ if(tab==='素材')body=state.materials.map(m=>`<button class="reference-row" onclick="toast('已选择素材：${esc(m)}')"><b>${esc(m)}</b><small>参考素材</small></button>`).join('');
+ const action=tab==='人物'?'openNewCharacter()':tab==='世界'?'openWorldSettingPicker()':tab==='素材'?'openMaterialPicker()':"toast('可在目录中打开章节')";
+ const actionLabel=tab==='人物'?'新建人物':tab==='世界'?'查阅世界设定':tab==='素材'?'添加素材':'查看章节';
+ const st=activeStory();
+ return `<aside class="editor-right ${state.rightPanelCollapsed?'is-collapsed':''}"><div class="panel-heading"><strong>当前归属 / 写作参考</strong><button class="panel-toggle" title="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" aria-label="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" onclick="toggleEditorPanel('right')">${icon(state.rightPanelCollapsed?'arrow-left':'arrow-right',15)}</button></div><b>当前归属</b><div class="ownership-box"><div><small>所属故事</small><b>《${esc(st?.name||'未关联')}》</b></div><div><small>所属世界</small><b>${esc(st?.world||'暂未关联')}</b></div><p>文档在当前故事目录中创建时自动归属该故事；世界归属继承自故事，不根据正文内容自动猜测。</p><button class="btn small" onclick="openStorySwitcher()">切换当前故事</button></div><div class="divider"></div><b>写作参考</b><div class="reference-tabs">${tabs.map(t=>`<button class="${tab===t?'active':''}" onclick="state.referenceTab='${t}';render()">${t}</button>`).join('')}</div>${state.selectionSnippet?`<div class="selection-ref"><small>已选中文字</small><p>${esc(state.selectionSnippet)}</p><button class="btn small" onclick="openSelectionLink()">关联到设定</button></div>`:''}<div class="reference-list">${body}</div>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).length?`<div class="divider"></div><b>本页关联摘录</b>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).map(x=>`<div class="selection-ref"><small>${esc(x.type)} · ${esc(x.name)}</small><p>${esc(x.text)}</p></div>`).join('')}`:''}<button class="btn small" style="width:100%;margin-top:12px" onclick="${action}">＋ ${actionLabel}</button></aside>`;
+}
+function openSelectionLink(){
+ const options=[...state.characters.map(c=>({type:'人物',name:c.name})),...state.worldSettings.map(x=>({type:'世界',name:x.name}))];
+ if(!options.length){toast('请先在右侧创建人物或世界设定，再加入参考');return}
+ openModal('加入参考',`<p class="muted">选择这段文字要加入的参考对象。</p><label class="fieldlabel">参考对象</label><select id="selectionTarget">${options.map(x=>`<option value="${x.type}|${esc(x.name)}">${x.type} · ${esc(x.name)}</option>`).join('')}</select>`,`<button class="btn primary" onclick="confirmSelectionLink()">加入参考</button>`);
+}
+function confirmSelectionLink(){const [t,n]=document.getElementById('selectionTarget').value.split('|');addSelectionAsReference(t,n);closeModal()}
+function openCharacterDetailByName(name){state.selectedCharacter=name;openCharacterDetail()}
+function insertPreviousChapter(name){
+ const content=state.docContents[name]||'';const el=document.getElementById('editBody');
+ if(el){const snippet=String(content).replace(/<[^>]*>/g,'').slice(0,160);const ref='\\n\\n【前文参考：'+name+'】\\n'+snippet;if(el.isContentEditable){el.focus();document.execCommand('insertText',false,ref);state.editBody=el.innerHTML}else{const p=el.selectionStart;el.setRangeText(ref,p,p,'end');state.editBody=el.value;}}
+ toast('已插入前文参考');
+}
+
+function addDoc(){let v=document.getElementById('docname').value;if(v){state.docs.push(v);state.selectedDoc=v;state.editTitle=v;closeModal();render()}}
+function homeTaskDate(t){
+ if(t.dateFull)return t.dateFull;
+ if(t.date)return `${state.year}-${String(state.month).padStart(2,'0')}-${String(t.date).padStart(2,'0')}`;
+ return '';
+}
+function homeTaskUrgency(t){
+ const d=homeTaskDate(t);if(!d)return {label:'待安排',cls:'muted',rank:Infinity};
+ const due=new Date(d+'T23:59:59');const today=new Date();today.setHours(0,0,0,0);
+ const diff=Math.ceil((new Date(d+'T00:00:00')-today)/86400000);
+ if(diff<0)return {label:'已逾期',cls:'danger',rank:-10000+diff};
+ if(diff===0)return {label:'今天截止',cls:'danger',rank:0};
+ if(diff<=3)return {label:`还剩 ${diff} 天`,cls:'warning',rank:diff};
+ return {label:`${d.slice(5).replace('-','/')} 截止`,cls:'',rank:diff};
+}
+function homeTaskCard(t){
+ const u=homeTaskUrgency(t);
+ return `<article class="home-task-card"><div class="home-task-main"><b>${esc(t.name)}</b><div class="home-task-meta">${t.time&&t.time!=='时间待定'?esc(t.time)+' · ':''}${t.duration&&t.duration!=='不设置'?esc(t.duration):'创作任务'}</div></div><div class="home-task-side"><span class="home-deadline ${u.cls}">${u.label}</span><button class="btn small" onclick="state.selectedTask='${esc(t.name)}';calendarTab='planner';go('calendar')">查看</button></div></article>`;
+}
+function homeMiniCalendar(){
+ const first=new Date(state.year,state.month-1,1).getDay(),days=new Date(state.year,state.month,0).getDate();
+ let cells=['日','一','二','三','四','五','六'].map(x=>`<div class="home-weekday">${x}</div>`).join('');
+ for(let i=0;i<first;i++)cells+='<div></div>';
+ for(let d=1;d<=days;d++){
+  const has=state.tasks.some(t=>{const date=homeTaskDate(t);return date?Number(date.slice(8,10))===d&&Number(date.slice(5,7))===state.month&&Number(date.slice(0,4))===state.year:t.date===d});
+  cells+=`<button class="home-day ${state.selectedDate===d?'selected':''}" onclick="state.selectedDate=${d};calendarTab='overview';go('calendar')">${d}${has?'<i></i>':''}</button>`;
+ }
+ return `<div class="home-calendar"><div class="home-calendar-head"><div><span class="tiny">创作日历</span><h2>${state.year} 年 ${state.month} 月</h2></div><div class="row"><button class="btn small" onclick="changeMonth(-1)">‹</button><button class="btn small" onclick="changeMonth(1)">›</button></div></div><div class="home-calendar-grid">${cells}</div><div class="home-calendar-foot"><span><i></i> 有创作安排</span><button class="text-link" onclick="go('calendar')">查看完整日历 →</button></div></div>`;
+}
+function home(){
+ const stories=state.stories||[];
+ const sorted=[...state.tasks].sort((a,b)=>{
+  if(state.homeTaskMode==='latest')return new Date(b.createdAt||0)-new Date(a.createdAt||0);
+  const ua=homeTaskUrgency(a),ub=homeTaskUrgency(b);
+  return ua.rank-ub.rank;
+ });
+ const recent=state.ideas.slice(0,3);
+ return `${header('你的创作空间','把灵感、计划和正在进行的作品，放在一个顺手的工作台里。',`<button class="btn primary" onclick="startEditor('quick')">＋ 快速记录</button>`)}
+ <div class="home-overview">
+  <section class="home-calendar-panel">${homeMiniCalendar()}</section>
+  <section class="home-plan-panel">
+   <div class="home-section-head"><div><span class="tiny">PLAN YOUR CREATION</span><h2>创作安排</h2></div><button class="btn small" onclick="openPlan()">＋ 新建任务</button></div>
+   <div class="home-mode-switch"><button class="${state.homeTaskMode==='latest'?'active':''}" onclick="state.homeTaskMode='latest';render()">最新优先</button><button class="${state.homeTaskMode==='ddl'?'active':''}" onclick="state.homeTaskMode='ddl';render()">DDL 优先</button></div>
+   <div class="home-task-list">${sorted.length?sorted.slice(0,4).map(homeTaskCard).join(''):'<div class="home-empty">还没有创作任务，先安排一件想完成的事吧。</div>'}</div>
+   <div class="home-plan-foot"><span class="tiny">${state.tasks.filter(t=>!homeTaskDate(t)).length} 项待安排 · ${state.tasks.filter(t=>homeTaskDate(t)).length} 项已有日期</span><button class="text-link" onclick="calendarTab='planner';go('calendar')">管理全部安排 →</button></div>
+  </section>
+ </div>
+ <div class="home-continue-head"><div><span class="tiny">YOUR STORIES</span><h2>继续创作</h2></div><button class="btn small" onclick="openNewStory()">＋ 新建故事</button></div>
+ <div class="story-list home-story-list">${stories.map(st=>`<article class="story-card ${st.id===state.activeStoryId?'active':''}"><div class="row"><b>《${esc(st.name)}》</b><span class="tag ${st.status==='创作中'?'green':'blue'}">${esc(st.status)}</span></div><div class="tiny">世界：${esc(st.world)} · ${st.docs.length} 份文档</div><div class="story-actions"><button class="btn small" onclick="switchStory('${st.id}');startEditor('full',state.docs[0]||'大纲')">继续创作 →</button><button class="btn small" onclick="switchStory('${st.id}');go('stories')">管理文档</button></div></article>`).join('')}</div>
+ <div class="home-recent-section"><div class="home-continue-head"><div><span class="tiny">CAPTURED IDEAS</span><h2>最近收集</h2><p class="muted">先收集，再慢慢整理成作品。</p></div><button class="btn small" onclick="go('ideas')">查看全部 →</button></div>
+ <div class="home-recent-list">${recent.map(i=>`<article class="home-recent-card" onclick="startEditor('quick','${esc(i.title)}')"><div class="home-recent-icon">${icon(i.form==='图片'?'image':i.form==='网页链接'?'link':'file-text',21)}</div><div class="home-recent-copy"><b>${esc(i.title)}</b><span>${esc(i.form||'文字')} · ${esc(i.date||'')}</span>${i.body?`<p>${esc(i.body.replace(/\s+/g,' ').slice(0,92))}</p>`:''}</div><span class="tag">${esc(i.kind||'灵感')}</span><span class="home-recent-arrow">↗</span></article>`).join('')}</div></div>`;
+}
+function ideaCard(i){
+ const type=i.form||'文字';
+ const snippet=(i.body||'').replace(/\s+/g,' ').trim().slice(0,72);
+ const iconName=type==='图片'?'image':type==='网页链接'?'link':type==='手书'?'book':type==='语音'?'mic':'file-text';
+ const previewIcon=icon(iconName,26);
+ const preview=type==='图片'
+   ? `<div class="idea-thumb image-thumb"><span>${previewIcon}</span></div>`
+   : type==='网页链接'
+     ? `<div class="idea-thumb link-thumb"><span>${previewIcon}</span></div>`
+     : type==='手书'
+       ? `<div class="idea-thumb paper-thumb"><span>${previewIcon}</span></div>`
+       : type==='语音'
+         ? `<div class="idea-thumb voice-thumb"><span>${icon("waveform",32)}</span></div>`
+         : `<div class="idea-thumb text-thumb"><span>${previewIcon}</span></div>`;
+ return `<article class="idea-card idea-card-unified" onclick="startEditor('quick','${esc(i.title)}')">
+   ${preview}
+   <div class="idea-card-body">
+     <div class="idea-card-heading"><b>${esc(i.title)}</b><span class="tag">${esc(i.kind||'')}</span></div>
+     ${snippet?`<p class="idea-excerpt">${esc(snippet)}</p>`:''}
+     <small>${esc(type)} · ${esc(i.date||'')}</small>
+   </div>
+ </article>`;
+}
+function ideas(){const filtered=state.ideas.filter(i=>(state.filter==='全部'||i.form===state.filter)&&(!state.kindFilter||i.kind===state.kindFilter));
+return `${header('灵感收集','没有分类压力，先把想到的东西留下来。',`<button class="btn primary" onclick="openCapture()">＋ 记录</button>`)}
+<div class="row idea-filters" style="margin-bottom:18px"><div class="row" style="justify-content:flex-start;flex-wrap:wrap">${['全部','图片','文字','网页链接','手书','语音'].map(x=>`<button class="btn small ${state.filter===x?'soft':''}" onclick="state.filter='${x}';render()">${x}</button>`).join('')}</div><select style="width:145px" onchange="state.kindFilter=this.value;render()"><option value="">全部性质</option>${['灵感','参考','随手创作','正式创作','资料','摸鱼','未分类'].map(x=>`<option ${state.kindFilter===x?'selected':''}>${x}</option>`).join('')}</select></div>
+<div class="idea-board ${state.filter==='全部'?'mixed-board':''}">${filtered.map(ideaCard).join('')}</div>`}
+let captureType='文字',captureKind='',captureMaturity='',captureFileName='';
+function openCapture(){
+ captureType='文字';captureKind='';captureMaturity='';captureFileName='';
+ const types=[['图片 / 梗图','image'],['文字','file-text'],['网页链接','link'],['手书','book-open'],['语音灵感','mic']];
+ const typeHtml=types.map(([name,ic])=>`<button type="button" class="capture-type ${captureType===name?'chosen':''}" onclick="setCaptureType('${name}')">${icon(ic,19)}<span>${name}</span></button>`).join('');
+ openModal('新建创作内容',`<div class="capture-types">${typeHtml}</div>
+ <div class="capture-section"><label class="fieldlabel" for="capTitle">内容名称（可选）</label><input id="capTitle" placeholder="给这份内容起个名字"></div>
+ <div class="capture-section"><label class="fieldlabel">内容</label><div id="captureContent"></div></div>
+ <div class="capture-meta">
+ <div><label class="fieldlabel">内容性质（可选）</label><div class="capture-options" id="capKindOptions">${['灵感','参考','随手创作','正式创作','资料','摸鱼'].map(x=>`<button type="button" class="capture-option" data-value="${x}" onclick="selectCaptureMeta('kind','${x}')">${x}</button>`).join('')}</div></div>
+ <div><label class="fieldlabel">创作成熟度（可选）</label><div class="capture-options" id="capMatOptions">${['未整理','探索中','草稿','已完成'].map(x=>`<button type="button" class="capture-option" data-value="${x}" onclick="selectCaptureMeta('maturity','${x}')">${x}</button>`).join('')}</div></div>
+ </div><div class="capture-foot"><button class="btn primary" onclick="addCapture()">保存内容</button></div>`, '');
+ document.getElementById('modal').classList.add('capture-modal');
+ document.querySelector('#modal .row .btn').classList.add('small');
+ renderCaptureContent();
+}
+function setCaptureType(type){captureType=type;document.querySelectorAll('.capture-type').forEach(b=>b.classList.toggle('chosen',b.textContent.trim()===type));renderCaptureContent()}
+function selectCaptureMeta(which,value){if(which==='kind')captureKind=captureKind===value?'':value;else captureMaturity=captureMaturity===value?'':value;const id=which==='kind'?'capKindOptions':'capMatOptions';document.querySelectorAll(`#${id} .capture-option`).forEach(b=>b.classList.toggle('active',b.dataset.value===(which==='kind'?captureKind:captureMaturity)))}
+function renderCaptureContent(){const el=document.getElementById('captureContent');if(!el)return;
+ if(captureType==='图片 / 梗图')el.innerHTML=`<div class="capture-file"><input id="capFile" type="file" accept="image/*" onchange="captureFileName=this.files[0]?.name||'';document.getElementById('capFileName').textContent=captureFileName"><div class="tiny" id="capFileName">${captureFileName}</div></div><textarea id="capBody" class="capture-content" placeholder=""></textarea>`;
+ else if(captureType==='网页链接')el.innerHTML=`<input id="capUrl" type="url" placeholder="https://"><textarea id="capBody" class="capture-content" placeholder=""></textarea>`;
+ else if(captureType==='语音灵感')el.innerHTML=`<div class="capture-file"><input id="capFile" type="file" accept="audio/*" onchange="captureFileName=this.files[0]?.name||'';document.getElementById('capFileName').textContent=captureFileName"><div class="tiny" id="capFileName">${captureFileName}</div></div><textarea id="capBody" class="capture-content" placeholder=""></textarea>`;
+ else el.innerHTML=`<textarea id="capBody" class="capture-content" placeholder=""></textarea>`;
+}
+function addCapture(){
+ const title=(document.getElementById('capTitle')?.value||'').trim()||'新收集内容';
+ const body=document.getElementById('capBody')?.value||'';
+ const url=document.getElementById('capUrl')?.value||'';
+ const file=document.getElementById('capFile')?.files?.[0]||null;
+ if(captureType==='网页链接'&&!url.trim()){toast('请填写网页链接');return}
+ if((captureType==='图片 / 梗图'||captureType==='语音灵感')&&!file&&!body.trim()){toast('请添加内容');return}
+ if((captureType==='文字'||captureType==='手书')&&!body.trim()){toast('请填写内容');return}
+ const form=({'图片 / 梗图':'图片','文字':'文字','网页链接':'网页链接','手书':'手书','语音灵感':'语音'})[captureType]||'文字';
+ state.ideas.unshift({title,form,kind:captureKind||'未分类',maturity:captureMaturity||'不选择',date:'刚刚',body,url,fileName:file?.name||'',fileType:file?.type||''});
+ closeModal();document.getElementById('modal').classList.remove('capture-modal');go('ideas');toast('已加入灵感收集');
+}
+function threads(){return `${header('创作脉络','由你创建，让相关的灵感、草稿与作品沿着发展关系串联。',`<button class="btn primary" onclick="openModal('新建创作脉络','<label class=fieldlabel>脉络名称</label><input id=threadName placeholder=例如：关于记忆的那些想法>','<button class=btn primary onclick=addThread()>创建脉络</button>')">＋ 新建脉络</button>`)}
+${state.threads.map((t,idx)=>`<div class="card" style="margin-bottom:18px"><div class="row"><div><h2 style="margin:0">${t.name}</h2><p class="muted">由你选择加入 · ${t.items.length} 条内容 · ${t.branches.length} 个发展方向</p></div><span class="tag blue">探索中</span></div><div class="timeline">${t.items.map((it,i)=>`<div class="node item" onclick="startEditor('quick','${esc(it)}')"><div><strong>${it}</strong><small>${i===0?'起点灵感':i===1?'人物探索':i===2?'视觉探索':'故事构想'}</small></div><span class="tiny">打开 ↗</span></div>`).join('')}</div><div class="divider"></div><b>发展方向</b><div class="grid two" style="margin-top:10px">${t.branches.map(b=>`<div class="softcard"><b>${b}</b><p class="tiny">从这条脉络发展出的故事方向</p><button class="btn small" onclick="go('stories')">查看故事 →</button></div>`).join('')}</div><button class="btn" style="margin-top:14px" onclick="openLinkModal()">＋ 添加一条内容 / 建立发展关系</button></div>`).join('')}`}
+function addThread(){let n=document.getElementById('threadName').value;if(n){state.threads.push({name:n,items:[],branches:[]});closeModal();render();toast('已创建创作脉络')}}
+function openLinkModal(){openModal('添加脉络内容',`<label class="fieldlabel">选择已有内容</label><select id="linkItem">${state.ideas.map(i=>`<option>${i.title}</option>`).join('')}</select><label class="fieldlabel">关系类型</label><select id="linkType"><option>加入同一创作</option><option>衍生自当前脉络</option><option>共同探索</option></select>`,`<button class="btn primary" onclick="addThreadItem()">确认关联</button>`)}
+function addThreadItem(){let n=document.getElementById('linkItem').value;state.threads[0].items.push(n);closeModal();render();toast('已建立关联')}
+function worlds(){return `${header('世界档案','独立管理虚构世界的设定、故事与历程。',`<button class="btn primary" onclick="openModal('新建世界','<input id=worldName placeholder=世界名称>','<button class=btn primary onclick=toast(\\'已创建世界\\');closeModal()>创建世界</button>')">＋ 新建世界</button>`)}
+<div class="card"><div class="row"><h2>改造日</h2><span class="tag green">世界档案</span></div><p class="muted">关于记忆、身份和社会秩序的虚构世界</p><div class="grid two">${['概览','设定','故事','历程'].map(x=>`<button class="choice" onclick="worldTab='${x}';render()">${x}</button>`).join('')}</div><div class="divider"></div><h3>${window.worldTab||'概览'}</h3>${window.worldTab==='历程'?`<div class="row"><button class="btn small" onclick="worldTimeline='mine';render()">我的创作时间线</button><button class="btn small" onclick="worldTimeline='fiction';render()">故事内时间线</button></div><div class="timeline">${(window.worldTimeline==='fiction'?['记忆管理制度建立','记忆编辑员出现','第一次记忆事故']:['2026.01 初始灵感','2026.02 加入记忆编辑员','2026.03 确立世界规则']).map(x=>`<div class="node"><b>${x}</b></div>`).join('')}</div>`:`<p class="muted">${window.worldTab==='设定'?'历史、制度、规则与限制。':window.worldTab==='故事'?'查看这个世界中的故事作品。':'世界简介、核心概念、关键设定与关联内容。'}</p><button class="btn" onclick="go('stories')">查看关联故事 →</button>`}</div>`}
+function stories(){return `${header('故事与作品','每个故事独立管理正文、大纲、人物和世界设定。',`<button class="btn primary" onclick="openNewStory()">＋ 新建故事</button>`)}
+<div class="story-list">${state.stories.map(st=>`<article class="story-card ${st.id===state.activeStoryId?'active':''}"><div class="row"><h2 style="font-size:19px;margin:0">《${esc(st.name)}》</h2><span class="tag">${esc(st.status)}</span></div><p class="muted">世界：${esc(st.world)} · ${st.docs.length} 份文档</p><div class="story-actions"><button class="btn small" onclick="switchStory('${st.id}');startEditor('full',state.docs[0]||'大纲')">进入创作 →</button><button class="btn small" onclick="switchStory('${st.id}')">设为当前故事</button></div></article>`).join('')}</div>
+<div class="section">当前故事文档</div><div class="card"><div class="story-doc-list">${(activeStory()?.docs||[]).map(d=>`<div class="item" onclick="startEditor('full','${esc(d)}')"><div><strong>${esc(d)}</strong><small>故事文档 · 点击继续编辑</small></div><span>↗</span></div>`).join('')||'<p class="muted">当前故事还没有正文文档。进入创作后可以新建章节或大纲。</p>'}</div></div>`}
+function addStory(){createStory()}
+function materials(){return `${header('参考素材','统一收集与管理素材，支持一份素材被多个创作引用。',`<button class="btn primary" onclick="openModal('添加参考素材','<label class=fieldlabel>素材名称</label><input id=matName placeholder=素材名称><label class=fieldlabel>素材形式</label><select><option>图片</option><option>文字</option><option>网页</option><option>手书</option></select>','<button class=btn primary onclick=addMaterial()>添加素材</button>')">＋ 添加素材</button>`)}
+<div class="grid two">${state.materials.map((m,i)=>`<div class="card"><div class="softcard" style="height:105px;display:grid;place-items:center;font-size:32px">${icon("image",28)}</div><h3>${m}</h3><p class="tiny">图片参考 · 已被 2 处内容引用</p><b>素材用途</b><div style="margin:8px 0"><span class="tag">场景参考</span><span class="tag">氛围参考</span></div><button class="btn small" onclick="openModal('素材关联','<p>引用它的内容</p><div class=choice>《改造日》第一章</div><div class=choice>未来城市草图</div>')">查看关联 →</button></div>`).join('')}</div>`}
+function addMaterial(){let n=document.getElementById('matName').value;if(n)state.materials.push(n);closeModal();render()}
+function calendar(){return `${header('创作日历','把灵感、节日、素材和系列挑战变成可以执行的创作安排。')}
+<div class="grid two"><div class="softcard" style="cursor:pointer" onclick="calendarTab='overview';render()"><div class="iconbox">${icon("calendar",22)}</div><h3>日历总览</h3><p class="muted">查看所有创作计划、节日、挑战。</p></div><div class="softcard" style="cursor:pointer" onclick="calendarTab='planner';render()"><div class="iconbox">${icon("calendar-plus",22)}</div><h3>创作安排</h3><p class="muted">具体任务排期、提醒、素材关联。</p></div></div>
+<div class="row" style="margin:20px 0"><h2>${window.calendarTab==='planner'?'创作安排':'日历总览'}</h2><div class="row"><button class="btn small" onclick="calendarTab='overview';render()">日历总览</button><button class="btn small" onclick="calendarTab='planner';render()">创作安排</button></div></div>
+${window.calendarTab==='planner'?planner():calendarOverview()}
+<div class="section">系列创作模板</div><div class="grid two">${[['7','七天挑战','连续 7 天，每天一个创作主题'],['12','十二个月挑战','每月完成一件作品'],['4','四季挑战','四个季节分别完成主题作品'],['30','三十天挑战','连续 30 天记录、设计或创作']].map(x=>`<div class="card"><div class="softcard" style="text-align:center"><div class="metric">${x[0]}</div><div class="tiny">${x[0]==='12'?'MONTHS':x[0]==='4'?'SEASONS':'DAYS'}</div></div><h3>${x[1]}</h3><p class="muted">${x[2]}</p><button class="btn small" onclick="openSeries('${x[1]}')">选择模板</button></div>`).join('')}</div>`}
+function calendarOverview(){let first=new Date(state.year,state.month-1,1).getDay(),days=new Date(state.year,state.month,0).getDate();let cells='';['日','一','二','三','四','五','六'].forEach(x=>cells+=`<div class="weekday">${x}</div>`);for(let i=0;i<first;i++)cells+='<div></div>';for(let d=1;d<=days;d++){let task=state.tasks.some(t=>t.date===d);cells+=`<button class="day ${state.selectedDate===d?'selected':''}" onclick="state.selectedDate=${d};render()">${d}${task?'<span class=dot></span>':''}${d===25?'<span class="dot amber"></span>':''}</button>`}
+return `<div class="calendar-layout"><div class="calendar"><div class="row"><button class="btn small" onclick="changeMonth(-1)">‹</button><h3>${state.year} 年 ${state.month} 月</h3><button class="btn small" onclick="changeMonth(1)">›</button></div><div class="calgrid">${cells}</div><div class="divider"></div><div class="tiny"><span class="legend-dot personal"></span> 个人创作计划　<span class="legend-dot holiday"></span> 系统节日事件</div></div><div class="card"><h3>${state.month} 月 ${state.selectedDate} 日</h3>${state.tasks.filter(t=>t.date===state.selectedDate).map(t=>`<div class="taskrow" onclick="state.selectedTask='${t.name}';calendarTab='planner';render()"><b>${t.name}</b><div class="tiny">${t.time||'时间待定'}</div></div>`).join('')||'<p class=muted>当天还没有安排创作。</p>'}<div class="softcard" style="margin-top:14px"><span class="tag amber">创作契机</span><h3>12 月 25 日 · 圣诞节</h3><p class="tiny">可以安排圣诞贺图、角色特别篇、主题手书。</p><button class="btn small" onclick="openPlan()">为这个节日安排创作</button></div></div></div>`}
+function changeMonth(n){state.month+=n;if(state.month>12){state.month=1;state.year++}if(state.month<1){state.month=12;state.year--}render()}
+function planner(){return `<div class="planner"><div class="card"><div class="row"><b>任务池</b><button class="btn small" onclick="openPlan()">＋ 新建</button></div><p class="tiny">${state.tasks.filter(t=>!t.date).length} 项待安排</p>${state.tasks.map(t=>`<div class="taskrow ${state.selectedTask===t.name?'selected':''}" onclick="state.selectedTask='${t.name}';render()"><div class="row"><b>${esc(t.name)}</b><span class="tag ${t.date?'green':''}">${t.date?'已安排':'待安排'}</span></div><div class="tiny">${t.date?state.month+'月'+t.date+'日 · 点击日期可调整':'选择后点击日历日期进行安排'}</div></div>`).join('')}</div><div class="calendar"><div class="row"><button class="btn small" onclick="changeMonth(-1)">‹</button><h3>${state.year} 年 ${state.month} 月</h3><button class="btn small" onclick="changeMonth(1)">›</button></div><div class="calgrid">${['日','一','二','三','四','五','六'].map(x=>`<div class="weekday">${x}</div>`).join('')}${Array.from({length:new Date(state.year,state.month-1,1).getDay()},()=>'<div></div>').join('')}${Array.from({length:new Date(state.year,state.month,0).getDate()},(_,i)=>`<button class="day ${state.selectedDate===i+1?'selected':''} ${state.tasks.some(t=>t.date===i+1)?'has-task':''}" onclick="assignTask(${i+1})">${i+1}${state.tasks.some(t=>t.date===i+1)?'<span class=dot></span>':''}${state.tasks.filter(t=>t.date===i+1).length?`<span class="day-task-count">${state.tasks.filter(t=>t.date===i+1).length}项</span>`:''}</button>`).join('')}</div><p class="tiny">选择左侧任务，再点击日期即可安排。</p></div><div class="card detail"><b>任务详情</b><h3>${state.selectedTask}</h3><div class="fieldlabel">安排日期</div><p>${state.tasks.find(t=>t.name===state.selectedTask)?.date||'尚未安排'}</p><div class="fieldlabel">参考素材</div><p class="muted">可关联多份参考素材</p><button class="btn small" onclick="openMaterialPicker()">＋ 添加素材</button><div class="fieldlabel">预计耗时（可选）</div><select id="duration"><option>不设置</option><option>30 分钟</option><option>1 小时</option><option>2 小时</option><option>自定义</option></select><div class="fieldlabel">提醒（可选）</div><input type="datetime-local" id="reminder"><button class="btn primary" style="width:100%;margin-top:14px" onclick="saveTaskSettings()">保存任务设置</button></div></div>`}
+function assignTask(d){state.selectedDate=d;let t=state.tasks.find(t=>t.name===state.selectedTask);if(t){t.date=d;t.dateFull=`${state.year}-${String(state.month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;t.status='已安排';toast('「'+t.name+'」已安排到 '+state.month+' 月 '+d+' 日');render()}else{toast('请先从左侧任务池选择一项任务')}}
+function openPlan(){openModal('新建创作任务',`<label class=fieldlabel>任务名称（必填）</label><input id=taskName placeholder=例如：完成角色草稿><label class=fieldlabel>安排日期（可选）</label><input id=taskDate type=date><label class=fieldlabel>时间段（可选）</label><select id=taskTime><option>时间待定</option><option>上午</option><option>下午</option><option>晚上</option></select><label class=fieldlabel>预计耗时（可选）</label><select id=taskDuration><option>不设置</option><option>30 分钟</option><option>1 小时</option><option>2 小时</option><option>自定义</option></select><label class=fieldlabel>提醒（可选）</label><input id=taskReminder type=datetime-local>`,`<button class="btn primary" onclick="createTask()">保存任务</button>`)}
+function createTask(){let name=document.getElementById('taskName').value;if(!name){toast('请填写任务名称');return}let date=document.getElementById('taskDate').value;state.tasks.push({name,date:date?Number(date.slice(-2)):null,dateFull:date||'',createdAt:new Date().toISOString(),time:document.getElementById('taskTime').value,duration:document.getElementById('taskDuration').value,reminder:document.getElementById('taskReminder').value,materials:[],status:date?'已安排':'待安排'});state.selectedTask=name;closeModal();window.calendarTab='planner';render();toast('任务已加入创作安排')}
+function saveTaskSettings(){let t=state.tasks.find(t=>t.name===state.selectedTask);if(t){t.duration=document.getElementById('duration').value;t.reminder=document.getElementById('reminder').value;toast('任务设置已保存')}}
+function openMaterialPicker(){openModal('关联参考素材',`${state.materials.map((m,i)=>`<label class="choice"><input type=checkbox value="${m}" ${state.tasks.find(t=>t.name===state.selectedTask)?.materials.includes(m)?'checked':''} style="width:auto;margin-right:8px">${m}</label>`).join('')}`,`<button class="btn primary" onclick="saveMaterials()">确认关联</button>`)}
+function saveMaterials(){let t=state.tasks.find(t=>t.name===state.selectedTask);if(t)t.materials=[...document.querySelectorAll('#modal input[type=checkbox]:checked')].map(x=>x.value);closeModal();render()}
+function openSeries(name){openModal(name,`<p class=muted>选择模板后生成周期框架，具体创作主题和日期由你安排。</p><label class=fieldlabel>开始日期</label><input id=seriesDate type=date><label class=fieldlabel>系列名称</label><input id=seriesName value="${name}"><label class=fieldlabel>安排方式</label><select><option>先生成周期，稍后安排任务</option><option>立即进入日历逐项安排</option></select>`,`<button class="btn primary" onclick="createSeries()">生成系列计划</button>`)}
+function createSeries(){closeModal();toast('系列周期已生成，可在创作安排中继续添加任务')}
+function render(){if(state.editor){main.innerHTML=editorView();const title=document.getElementById('editTitle');if(title)title.addEventListener('input',e=>state.editTitle=e.target.value);const body=document.getElementById('editBody');if(body){body.addEventListener('input',e=>state.editBody=body.isContentEditable?body.innerHTML:e.target.value);body.addEventListener('mouseup',showSelectionFloat);body.addEventListener('keyup',showSelectionFloat);}return}
+let pages={home,ideas,threads,worlds,stories,materials,calendar};main.innerHTML=(pages[state.page]||home)()}
+document.querySelectorAll('.nav[data-page]').forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
+document.getElementById('quickNav').addEventListener('click',()=>startEditor('quick'));
+document.getElementById('modalback').addEventListener('click',e=>{if(e.target.id==='modalback')closeModal()});
+render();
+</script>
+</body></html>
+
