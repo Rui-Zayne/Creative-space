@@ -141,6 +141,9 @@ input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px
 
 /* V6：文档目录层级与新增入口整理 */
 .story-directory-title{font-size:16px;font-weight:700;color:#68716b;padding:2px 8px 13px;margin-bottom:3px;border-bottom:1px solid #eceeeb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-directory-title.editable{display:flex;align-items:center;gap:1px;overflow:visible}
+.story-directory-title-input{min-width:0;width:100%;border:0;border-bottom:1px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:inherit;padding:3px 1px;border-radius:0;outline:0}
+.story-directory-title-input:hover,.story-directory-title-input:focus{border-bottom-color:#91ad9a;background:#f5f9f6;color:#203c2c}
 .editor-left .panel-heading{margin:10px 0 13px}
 .tree-section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0 5px}
 .tree-section-title{display:flex;align-items:center;gap:7px;font-weight:650;padding:7px 10px;margin:0;cursor:default}
@@ -1792,6 +1795,19 @@ function renameCurrentChapter(value){
  if(st.id==='story-1'&&Object.prototype.hasOwnProperty.call(state.docContents,old)){state.docContents[name]=state.docContents[old];delete state.docContents[old]}
  state.selectedDoc=name;state.editTitle=name;state.docs=st.docs;render();toast('章节名称已同步到文档目录');
 }
+function renameCurrentStory(value){
+ const st=activeStory();const oldName=String(st?.name||'').trim();const name=String(value||'').trim();
+ if(!st){return}
+ if(!name){toast('作品名称不能为空');render();return}
+ if(name===oldName){return}
+ if(state.stories.some(x=>x.id!==st.id&&String(x.name||'').trim()===name)){toast('已有同名作品');render();return}
+ persistEditorDraft();
+ st.name=name;
+ state.ideas.forEach(x=>{if(x.linkedStory===oldName)x.linkedStory=name});
+ if(state.quickAssociation?.storyName===oldName)state.quickAssociation.storyName=name;
+ if(state.standaloneDocStory===oldName)state.standaloneDocStory=name;
+ saveCreativeData();render();toast('作品名称已更新');
+}
 function switchDoc(name,type){
  persistEditorDraft();
  state.selectedDoc=name;state.editTitle=name;state.docType=type||inferDocType(name);
@@ -2081,7 +2097,7 @@ function editorView(){
  return `<div class="row" style="margin-bottom:18px"><button class="btn" onclick="state.editor=false;render()">← 返回创作空间</button><span class="pill">自动保存已开启</span></div>
  <div class="editor ${state.leftPanelCollapsed?'collapsed-left':''} ${state.rightPanelCollapsed?'collapsed-right':''}">
  <aside class="editor-left ${state.leftPanelCollapsed?'is-collapsed':''}">
- <div class="story-directory-title">《${esc(st?.name||'未命名故事')}》</div>
+ <div class="story-directory-title editable"><span>《</span><input class="story-directory-title-input" aria-label="修改作品名称" title="点击修改作品名称，回车或离开输入框保存" value="${esc(st?.name||'未命名故事')}" onchange="renameCurrentStory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}else if(event.key==='Escape'){this.value='${esc(st?.name||'未命名故事')}';this.blur()}"><span>》</span></div>
  <div class="panel-heading"><strong>文档目录</strong><button class="panel-toggle" title="${state.leftPanelCollapsed?'展开文档目录':'收起文档目录'}" aria-label="${state.leftPanelCollapsed?'展开文档目录':'收起文档目录'}" onclick="toggleEditorPanel('left')">${icon(state.leftPanelCollapsed?'arrow-right':'arrow-left',15)}</button></div>
  <div class="tree-section-head"><div class="treeitem tree-section-title">${icon("book",16)} 故事正文</div><button class="tree-add" title="新建章节" aria-label="新建章节" onclick="addChapterImmediately()">${icon('plus',15)}</button></div>
  ${(st?.docs||state.docs).map((d,i)=>`<div class="chapter-row ${state.selectedDoc===d?'active':''}"><button class="treeitem chapter-item ${state.selectedDoc===d?'active':''}" onclick="switchDocByIndex(${i})" title="打开章节">${esc(d)}</button><button class="chapter-delete" title="删除章节" aria-label="删除 ${esc(d)}" onclick="confirmDeleteChapter(${i})">×</button></div>`).join('')}
@@ -2183,6 +2199,24 @@ function activeStory(){return state.stories.find(x=>x.id===state.activeStoryId)|
 function openStorySwitcher(){
  openModal('切换当前故事',state.stories.map(st=>`<button class="choice" onclick="switchStory('${st.id}');closeModal()"><b>《${esc(st.name)}》</b><div class="tiny">世界：${esc(st.world)} · ${st.docs.length} 份文档</div></button>`).join(''));
 }
+function openStoryWorldLinker(){
+ const st=activeStory();if(!st)return;
+ const current=st.world&&st.world!=='暂未关联'?st.world:'';
+ const names=archiveWorldNames();
+ openModal('关联所属世界',`<p class="muted">选择后，这个作品的世界设定、人物和关联故事都会按所选世界显示。正文内容不会改变。</p><label class="fieldlabel">所属世界</label><select id="storyWorldLink" onchange="document.getElementById('storyWorldLinkNew').style.display=this.value==='__new__'?'block':'none'"><option value="">暂不关联</option>${names.map(n=>`<option value="${esc(n)}" ${current===n?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new__">＋ 创建新世界…</option></select><input id="storyWorldLinkNew" style="display:none;margin-top:10px" maxlength="50" placeholder="输入新世界名称"><label class="fieldlabel" style="display:none" id="storyWorldLinkDescLabel">世界简介（可选）</label>`,`<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="confirmStoryWorldLink()">确认关联</button>`);
+}
+function confirmStoryWorldLink(){
+ const st=activeStory();if(!st)return;
+ let world=document.getElementById('storyWorldLink')?.value||'';
+ if(world==='__new__'){
+  world=(document.getElementById('storyWorldLinkNew')?.value||'').trim();
+  if(!world){toast('请填写新世界名称');return}
+  state.worldNames=state.worldNames||[];if(!state.worldNames.includes(world))state.worldNames.push(world);
+ }
+ st.world=world||'暂未关联';
+ if(world)state.worldActiveName=world;
+ closeModal();saveCreativeData();state.referenceTab='世界';render();toast(world?'已关联世界「'+world+'」':'已取消世界关联');
+}
 function openNewStory(){
  openModal('新建故事',`<label class="fieldlabel">故事名称</label><input id="storyName" placeholder="输入故事名称"><label class="fieldlabel">所属世界</label><select id="storyWorld"><option>暂未关联</option><option>改造日</option></select><label class="fieldlabel">创作状态</label><select id="storyStatus"><option>构思中</option><option>创作中</option><option>暂存</option></select>`,`<button class="btn primary" onclick="createStory()">创建故事</button>`);
 }
@@ -2262,7 +2296,7 @@ function referencePanel(){
  const action=tab==='人物'?'openNewCharacter()':tab==='世界'?'openWorldSettingPicker()':tab==='素材'?'openMaterialPicker()':"toast('可在目录中打开章节')";
  const actionLabel=tab==='人物'?'新建人物':tab==='世界'?'查阅世界设定':tab==='素材'?'添加素材':'查看章节';
  const st=activeStory();
- return `<aside class="editor-right ${state.rightPanelCollapsed?'is-collapsed':''}"><div class="panel-heading"><strong>当前归属 / 写作参考</strong><button class="panel-toggle" title="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" aria-label="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" onclick="toggleEditorPanel('right')">${icon(state.rightPanelCollapsed?'arrow-left':'arrow-right',15)}</button></div><b>当前归属</b><div class="ownership-box"><div><small>所属故事</small><b>《${esc(st?.name||'未关联')}》</b></div><div><small>所属世界</small><b>${esc(st?.world||'暂未关联')}</b></div><p>文档在当前故事目录中创建时自动归属该故事；世界归属继承自故事，不根据正文内容自动猜测。</p><button class="btn small" onclick="openStorySwitcher()">切换当前故事</button></div><div class="divider"></div><b>写作参考</b><div class="reference-tabs">${tabs.map(t=>`<button class="${tab===t?'active':''}" onclick="state.referenceTab='${t}';render()">${t}</button>`).join('')}</div>${state.selectionSnippet?`<div class="selection-ref"><small>已选中文字</small><p>${esc(state.selectionSnippet)}</p><small class="reference-selection-tip">点击下方人物或世界设定，即可关联</small><button class="btn small" onclick="state.selectionSnippet='';render()">取消</button></div>`:''}<div class="reference-list">${body}</div>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).length?`<div class="divider"></div><b>本页关联摘录</b>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).map(x=>`<div class="selection-ref"><small>${esc(x.type)} · ${esc(x.name)}</small><p>${esc(x.text)}</p></div>`).join('')}`:''}<button class="btn small" style="width:100%;margin-top:12px" onclick="${action}">＋ ${actionLabel}</button></aside>`;
+ return `<aside class="editor-right ${state.rightPanelCollapsed?'is-collapsed':''}"><div class="panel-heading"><strong>当前归属 / 写作参考</strong><button class="panel-toggle" title="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" aria-label="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" onclick="toggleEditorPanel('right')">${icon(state.rightPanelCollapsed?'arrow-left':'arrow-right',15)}</button></div><b>当前归属</b><div class="ownership-box"><div><small>所属故事</small><b>《${esc(st?.name||'未关联')}》</b></div><div><small>所属世界</small><b>${esc(st?.world||'暂未关联')}</b></div><p>文档在当前故事目录中创建时自动归属该故事；世界归属继承自故事，不根据正文内容自动猜测。</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn small" onclick="openStoryWorldLinker()">${st?.world&&st.world!=='暂未关联'?'更换世界':'＋ 关联世界'}</button><button class="btn small" onclick="openStorySwitcher()">切换当前故事</button></div></div><div class="divider"></div><b>写作参考</b><div class="reference-tabs">${tabs.map(t=>`<button class="${tab===t?'active':''}" onclick="state.referenceTab='${t}';render()">${t}</button>`).join('')}</div>${state.selectionSnippet?`<div class="selection-ref"><small>已选中文字</small><p>${esc(state.selectionSnippet)}</p><small class="reference-selection-tip">点击下方人物或世界设定，即可关联</small><button class="btn small" onclick="state.selectionSnippet='';render()">取消</button></div>`:''}<div class="reference-list">${body}</div>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).length?`<div class="divider"></div><b>本页关联摘录</b>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).map(x=>`<div class="selection-ref"><small>${esc(x.type)} · ${esc(x.name)}</small><p>${esc(x.text)}</p></div>`).join('')}`:''}<button class="btn small" style="width:100%;margin-top:12px" onclick="${action}">＋ ${actionLabel}</button></aside>`;
 }
 function openSelectionLink(){
  const options=[...state.characters.map(c=>({type:'人物',name:c.name})),...state.worldSettings.map(x=>({type:'世界',name:x.name}))];
