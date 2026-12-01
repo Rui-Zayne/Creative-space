@@ -1,0 +1,19 @@
+.x9t,.x9t *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;outline:0}
+.x9t{--ink:#2B3B4E;--sub:#647890;position:relative;width:clamp(310px,96vw,660px);margin:6px auto;background:transparent!important;font-family:"Songti SC","Noto Serif SC",serif;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.xt-vp{position:relative;width:100%;aspect-ratio:16/10.5;background:transparent!important;overflow:visible;cursor:grab;touch-action:none}
+.xt-vp:active{cursor:grabbing}
+.xt-cv{width:100%;height:100%;display:block;background:transparent!important;filter:drop-shadow(0 16px 28px rgba(72,96,126,.14))}
+.xt-tag{position:absolute;left:0;top:0;pointer-events:none;z-index:6;transform:translate(-50%,-100%) scale(.84);opacity:0;transition:.28s cubic-bezier(.19,1,.22,1);padding:7px 5px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(138,162,190,.6);outline:1px solid rgba(138,162,190,.28);outline-offset:-3px;box-shadow:0 8px 22px rgba(60,82,110,.16);writing-mode:vertical-rl;text-orientation:upright;font:600 11.5px/1.15 "Songti SC",serif;letter-spacing:.24em}
+.xt-tag::after{content:"";position:absolute;left:50%;bottom:-12px;width:1px;height:12px;background:linear-gradient(var(--ink),transparent)}
+.x9t.zm .xt-tag{opacity:1;transform:translate(-50%,-108%) scale(1)}
+.xt-rst{position:absolute;right:8px;top:8px;z-index:8;border:1px solid rgba(138,162,190,.45);background:rgba(255,255,255,.78);backdrop-filter:blur(8px);color:var(--ink);padding:3px 11px;border-radius:16px;cursor:pointer;font:9.5px "Noto Serif SC",serif;letter-spacing:.12em;opacity:0;pointer-events:none;transition:.25s}
+.x9t.zm .xt-rst,.x9t.rot .xt-rst{opacity:1;pointer-events:auto}
+.xt-dw{max-height:0;opacity:0;overflow:hidden;transition:.38s cubic-bezier(.19,1,.22,1)}
+.x9t.zm .xt-dw{max-height:175px;opacity:1}
+.xt-cd{padding:11px 14px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(164,186,210,.55);border-radius:6px;display:flex;flex-direction:column;gap:4px}
+.xt-ch{display:flex;justify-content:space-between;align-items:center}
+.xt-bdg{padding:1px 6px;background:rgba(226,236,248,.8);border:1px solid rgba(176,196,218,.6);font:600 8.5px "Noto Serif SC",serif;letter-spacing:.14em}
+.xt-sub{font:9px "Noto Serif SC",serif;color:var(--sub);margin-left:7px;letter-spacing:.1em}
+.xt-cls{border:0;background:0;color:var(--sub);font-size:15px;cursor:pointer;padding:0 4px}
+.xt-ttl{font:600 13.5px "Noto Serif SC",serif;letter-spacing:.12em}
+.xt-dsc{font:10.5px/1.68 "PingFang SC",sans-serif;color:var(--sub)}

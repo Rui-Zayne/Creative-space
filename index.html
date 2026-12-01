@@ -1265,24 +1265,13 @@ body.world-mode .wv-portal:not(.wv-enter-sequence) .wv-section,body.world-mode .
 </style>
 
 <style id="v79-world-architecture-map">
-.wa-architecture .wa-record-header{padding-bottom:28px}
-.wa-architecture-stage{position:relative;width:min(100%,1026px);height:clamp(700px,86vh,960px);margin:0 auto;overflow:hidden;border:0;border-radius:0;background:#fff;isolation:isolate}
-.wa-map-viewport{position:absolute;z-index:1;inset:0 0 29% 0;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
-.wa-map-viewport:active{cursor:grabbing}
-.wa-map-viewport>img,.wa-map-hotspots{position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:contain;transform:translate(-50%,-50%) scale(1);transform-origin:center;user-select:none;-webkit-user-drag:none}
-.wa-map-hotspots{z-index:2;pointer-events:none}
-.wa-map-hotspots button{position:absolute;left:var(--hx);top:var(--hy);width:74px;height:74px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:rgba(139,170,194,.04);cursor:pointer;pointer-events:auto}
-.wa-map-hotspots button:after{content:'';position:absolute;inset:20px;border:1px solid rgba(86,112,133,.22);border-radius:50%;opacity:0;transition:.2s}.wa-map-hotspots button:hover:after{opacity:1;transform:scale(1.55)}
-.wa-map-hotspots button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.wa-map-reset{position:absolute;z-index:6;right:26px;top:22px;min-width:116px;min-height:48px;padding:0 23px;border:1px solid #b8c7d1;border-radius:999px;background:rgba(255,255,255,.94);color:#526473;font:400 17px/1.2 var(--serif);letter-spacing:.08em;cursor:pointer;box-shadow:0 2px 8px rgba(83,106,122,.05)}
-.wa-map-reset span{display:inline-block;margin-right:6px;font-family:Arial,sans-serif;font-size:18px}
-.wa-map-label{position:absolute;z-index:5;transform:translate(-50%,-100%);writing-mode:vertical-rl;padding:13px 9px 12px;border:3px double #b9c7d2;background:rgba(255,255,255,.97);color:#303b43;font:500 20px/1.2 var(--serif);letter-spacing:.12em;box-shadow:0 4px 14px rgba(83,106,122,.08);pointer-events:none}
-.wa-map-label:after{content:'';position:absolute;left:50%;bottom:-21px;width:1px;height:18px;background:#607487}
-.wa-map-detail{position:absolute;z-index:7;left:0;right:0;bottom:0;min-height:27%;padding:34px 40px 32px;border:1px solid #c6d1da;border-radius:13px 13px 0 0;background:rgba(255,255,255,.98);box-shadow:0 -4px 20px rgba(89,108,122,.04);transform:translateY(105%);opacity:0;pointer-events:none;transition:.42s cubic-bezier(.2,.76,.18,1)}
-.wa-map-detail.is-open{transform:none;opacity:1;pointer-events:auto}.wa-map-detail h3{margin:16px 44px 8px 0;color:#374550;font-family:var(--serif);font-size:28px;font-weight:500;letter-spacing:.04em}.wa-map-detail p{max-width:880px;margin:0;color:#657887;font-family:var(--serif);font-size:16px;line-height:1.9;letter-spacing:.04em}.wa-map-meta{display:flex;align-items:center;gap:22px;color:#738390;font:15px/1.2 var(--serif)}.wa-map-meta span:first-child{padding:7px 13px;border:1px solid #b9cbd9;background:#edf5fa;color:#4c6070}.wa-map-detail .btn{margin-top:16px}
-.wa-map-detail-close{position:absolute;right:28px;top:25px;width:44px;height:44px;border:0;background:transparent;color:#627584;font-size:28px;font-weight:300;cursor:pointer}
-@media(max-width:680px){.wa-architecture .wa-record-header{display:none}.wa-architecture-stage{height:calc(100svh - 130px);min-height:670px}.wa-map-viewport{inset:0 0 31%}.wa-map-reset{right:14px;top:14px;min-width:96px;min-height:44px;padding:0 15px;font-size:15px}.wa-map-detail{min-height:29%;padding:24px 22px}.wa-map-detail h3{font-size:25px}.wa-map-detail p{font-size:15px}.wa-map-meta{gap:10px;font-size:13px;flex-wrap:wrap}.wa-map-label{font-size:17px;padding:10px 7px}.wa-map-hotspots button{width:62px;height:62px}}
+.wa-architecture .wa-record-header{padding-bottom:18px}
+.wa-architecture-stage{width:100%;min-height:520px;padding:10px 0 32px;overflow:visible;background:radial-gradient(circle at 50% 44%,rgba(237,244,251,.55),rgba(255,255,255,0) 67%)}
+.wa-architecture-stage .x9t{width:min(96vw,660px)}
+@media(max-width:680px){.wa-architecture .wa-record-header{display:none}.wa-architecture-stage{min-height:calc(100svh - 142px);padding-top:4px}.wa-architecture-stage .x9t{width:min(96vw,660px)}}
 </style>
+<link rel="stylesheet" href="assets/cultivation-map.css">
+<script src="assets/cultivation-map.js"></script>
 
 <style id="v78-layout-containment-fix">
 /* V78: contain long chapter reading without changing any stored content. */
@@ -3119,28 +3108,12 @@ function worldArchitectureBuildings(){
  return WORLD_ARCHITECTURE_TEMPLATE.map((base,i)=>own[i]?{...base,name:own[i].name,subtitle:own[i].type+' · 世界建筑',type:own[i].type,desc:own[i].desc||base.desc,settingIndex:state.worldSettings.indexOf(own[i])}:base);
 }
 function worldArchitecturePage(){
- const buildings=worldArchitectureBuildings();
- return `<div class="wa-article wa-architecture"><div class="wa-record-header"><div class="wa-record-top"><span class="wa-eyebrow">IMMORTAL SECT MAP / 太虚仙门</span><button class="btn small" onclick="worldArchiveCreate()">＋ 新增建筑档案</button></div><h2>世界建筑地图</h2><p>点击建筑进入对应重阶，拖动或双指缩放查看白玉天宫全貌。</p></div><div class="wa-architecture-stage" id="waArchitectureStage"><div class="wa-map-viewport" id="waArchitectureViewport"><img id="waArchitectureImage" src="assets/cultivation-map-base.webp" alt="${esc(archiveWorldName())}白玉仙门等距建筑地图" draggable="false"><div class="wa-map-hotspots">${buildings.map((b,i)=>`<button type="button" style="--hx:${b.hotspot?.[0]||50}%;--hy:${b.hotspot?.[1]||50}%" aria-label="查看${esc(b.name)}" onclick="architectureMapSelect(${i})"><span>${esc(b.name)}</span></button>`).join('')}</div><div class="wa-map-label" id="waArchitectureLabel" hidden></div></div><button class="wa-map-reset" type="button" onclick="architectureMapReset()"><span>ↄ</span> 归位</button><aside class="wa-map-detail" id="waArchitectureDetail"><button type="button" class="wa-map-detail-close" aria-label="关闭建筑详情" onclick="architectureMapClose()">×</button><div class="wa-map-meta"><span data-map-tier></span><span data-map-aux></span></div><h3></h3><p></p><button class="btn small" data-architecture-record hidden>打开对应档案 →</button></aside></div></div>`;
+ return `<div class="wa-article wa-architecture"><div class="wa-record-header"><div class="wa-record-top"><span class="wa-eyebrow">IMMORTAL SECT MAP / 太虚仙门</span><button class="btn small" onclick="worldArchiveCreate()">＋ 新增建筑档案</button></div><h2>世界建筑地图</h2><p>点击建筑后镜头平滑推近；拖动旋转视角，滚轮或双指缩放。</p></div><div class="wa-architecture-stage" id="waArchitectureStage"><div class="x9t" id="waArchitectureMap"><div class="xt-vp" data-r="vp"><button type="button" class="xt-rst" data-r="rst">⟲ 归位</button><div class="xt-tag" data-r="tag"></div><canvas class="xt-cv" data-r="cv" aria-label="${esc(archiveWorldName())}仙门建筑互动地图"></canvas></div><div class="xt-dw"><div class="xt-cd"><div class="xt-ch"><div><span class="xt-bdg" data-r="pos"></span><span class="xt-sub" data-r="sub"></span></div><button type="button" class="xt-cls" data-r="cls" aria-label="关闭建筑说明">×</button></div><div class="xt-ttl" data-r="ttl"></div><div class="xt-dsc" data-r="dsc"></div></div></div></div></div></div>`;
 }
-let architectureMapSession=null;
 function initWorldArchitectureMap(){
- const stage=document.getElementById('waArchitectureStage'),viewport=document.getElementById('waArchitectureViewport'),image=document.getElementById('waArchitectureImage');if(!stage||!viewport||!image)return;
- const session=architectureMapSession={stage,viewport,image,buildings:worldArchitectureBuildings(),zoom:1,tx:0,ty:0,pointers:new Map(),drag:false,lastX:0,lastY:0,moved:0,selected:-1};
- const apply=()=>{image.style.transform=`translate(calc(-50% + ${session.tx}px),calc(-50% + ${session.ty}px)) scale(${session.zoom})`;viewport.querySelector('.wa-map-hotspots').style.transform=image.style.transform};
- viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;viewport.setPointerCapture(e.pointerId);session.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});session.drag=true;session.lastX=e.clientX;session.lastY=e.clientY;session.moved=0});
- viewport.addEventListener('pointermove',e=>{const old=session.pointers.get(e.pointerId);if(!old)return;session.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(session.pointers.size===2){const pts=[...session.pointers.values()],d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);if(session.pinch)session.zoom=Math.max(1,Math.min(2.5,session.zoom*d/session.pinch));session.pinch=d}else if(session.drag){session.tx+=e.clientX-session.lastX;session.ty+=e.clientY-session.lastY;session.moved+=Math.abs(e.clientX-session.lastX)+Math.abs(e.clientY-session.lastY);session.lastX=e.clientX;session.lastY=e.clientY}apply()});
- const up=e=>{session.pointers.delete(e.pointerId);session.drag=false;session.pinch=0};viewport.addEventListener('pointerup',up);viewport.addEventListener('pointercancel',up);
- viewport.addEventListener('wheel',e=>{e.preventDefault();session.zoom=Math.max(1,Math.min(2.5,session.zoom*(e.deltaY>0?.9:1.1)));apply()},{passive:false});
- apply();
+ const root=document.getElementById('waArchitectureMap');
+ if(root&&window.initCultivationArchitectureMap)window.initCultivationArchitectureMap(root);
 }
-function architectureMapSelect(index,animate=true){
- const s=architectureMapSession;if(!s)return;const b=s.buildings[index];if(!b)return;s.selected=index;
- const detail=document.getElementById('waArchitectureDetail'),label=document.getElementById('waArchitectureLabel');if(detail){detail.classList.add('is-open');detail.querySelector('h3').textContent=b.subtitle;detail.querySelector('p').textContent=b.desc;detail.querySelector('[data-map-tier]').textContent=b.tier||b.type;detail.querySelector('[data-map-aux]').textContent=b.aux||'';const record=detail.querySelector('[data-architecture-record]');record.hidden=b.settingIndex==null;if(b.settingIndex!=null)record.onclick=()=>worldArchiveGo('setting:'+b.settingIndex)}
- if(label){label.hidden=false;label.textContent=b.name;label.style.left=(b.hotspot?.[0]||50)+'%';label.style.top=Math.max(8,(b.hotspot?.[1]||50)-24)+'%'}
- const rect=s.viewport.getBoundingClientRect(),hx=(b.hotspot?.[0]||50)/100,hy=(b.hotspot?.[1]||50)/100,targetZoom=index===4?2.05:1.9;s.zoom=targetZoom;s.tx=(.5-hx)*rect.width*targetZoom;s.ty=(.38-hy)*rect.height*targetZoom;s.image.style.transition=animate?'transform .72s cubic-bezier(.2,.76,.18,1)':'none';s.viewport.querySelector('.wa-map-hotspots').style.transition=s.image.style.transition;s.image.style.transform=`translate(calc(-50% + ${s.tx}px),calc(-50% + ${s.ty}px)) scale(${s.zoom})`;s.viewport.querySelector('.wa-map-hotspots').style.transform=s.image.style.transform;
-}
-function architectureMapClose(){document.getElementById('waArchitectureDetail')?.classList.remove('is-open');const label=document.getElementById('waArchitectureLabel');if(label)label.hidden=true}
-function architectureMapReset(){const s=architectureMapSession;if(!s)return;s.zoom=1;s.tx=0;s.ty=0;s.selected=-1;s.image.style.transition='transform .72s cubic-bezier(.2,.76,.18,1)';s.viewport.querySelector('.wa-map-hotspots').style.transition=s.image.style.transition;s.image.style.transform='translate(-50%,-50%) scale(1)';s.viewport.querySelector('.wa-map-hotspots').style.transform=s.image.style.transform;architectureMapClose()}
 
 function v54PersonRelated(p){const links=p.related||[];const all=[];for(const a of links){if(a.type==='story'){const st=state.stories.find(x=>x.id===a.id);if(st)all.push({type:'story',id:st.id,title:st.name,detail:'故事与作品'})}else if(a.type==='idea'){const i=state.ideas.findIndex(x=>x.title===a.id);if(i>=0)all.push({type:'idea',id:String(i),title:state.ideas[i].title,detail:'灵感与片段'})}else if(a.type==='material'){const i=state.materials.findIndex(x=>x===a.id);if(i>=0)all.push({type:'material',id:String(i),title:String(state.materials[i]),detail:'参考素材'})}}return all;}
 function v54AddPersonRelated(id){const p=worldPerson(id),type=document.getElementById('v54RelType')?.value,idx=document.getElementById('v54RelTarget')?.value;if(!p||!type||idx==null)return;const choices=type==='story'?state.stories.map(s=>({id:s.id})):type==='idea'?state.ideas.map(s=>({id:s.title})):state.materials.map(s=>({id:s}));const item=choices[Number(idx)];if(!item)return;p.related=p.related||[];if(!p.related.some(x=>x.type===type&&x.id===item.id))p.related.push({type,id:item.id});saveCreativeData();render();toast('已关联到当前人物档案')}
@@ -3667,8 +3640,8 @@ function syncArchitectureMapUi(){
  if(peopleButton&&!document.getElementById('wvArchitectureNav')){
   const button=document.createElement('button');button.type='button';button.id='wvArchitectureNav';button.className='wv-nav-minor'+((state.worldArchiveNode||'home')==='architecture'?' is-current':'');button.textContent='建筑地图';button.onclick=()=>worldArchiveGo('architecture');peopleButton.before(button);
  }
- const mapImage=document.getElementById('waArchitectureImage');
- if(mapImage&&architectureMapSession?.image!==mapImage)requestAnimationFrame(initWorldArchitectureMap);
+ const mapRoot=document.getElementById('waArchitectureMap');
+ if(mapRoot&&!mapRoot.dataset.ok)requestAnimationFrame(initWorldArchitectureMap);
 }
 const architectureUiObserver=new MutationObserver(syncArchitectureMapUi);
 architectureUiObserver.observe(main,{childList:true,subtree:true});
