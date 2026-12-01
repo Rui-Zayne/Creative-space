@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下载 Creative Space</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7f3;color:#18342a;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}.card{width:min(86vw,420px);padding:38px;border:1px solid #dce6df;border-radius:24px;background:#fff;box-shadow:0 20px 60px rgba(30,70,50,.1);text-align:center}h1{margin:0 0 12px;font-size:25px}p{margin:0 0 24px;color:#6b7d74;line-height:1.7}button{width:100%;padding:15px;border:0;border-radius:14px;background:#214f3c;color:#fff;font-size:16px;font-weight:700;cursor:pointer}.hint{margin-top:14px;font-size:12px;color:#91a098}
+</style>
+</head>
+<body>
+<main class="card"><h1>Creative Space 最新版</h1><p id="status">正在准备 HTML 文件…</p><button id="download" type="button">下载 Creative-Space.html</button><div class="hint">单文件版本 · 包含仙宫地图动效</div></main>
+<script>
+const button=document.getElementById('download'),status=document.getElementById('status');
+async function download(){button.disabled=true;status.textContent='正在生成下载文件…';try{const response=await fetch('./index.html?download='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('download failed');const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Creative-Space-最新版.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);status.textContent='下载已经开始；如果没有反应，请再次点击按钮。'}catch(error){status.textContent='自动下载失败，请再次点击按钮重试。'}finally{button.disabled=false}}
+button.addEventListener('click',download);setTimeout(download,350);
+</script>
+</body>
+</html>
