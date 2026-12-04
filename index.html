@@ -1317,6 +1317,33 @@ body.cs-editor-immersive .immersive-writing-area>.rich-editor:focus{outline:0!im
 body.cs-editor-immersive .rich-editor p{margin:0 0 1.15em}.editor-ref-keyword{padding:0 .08em;border-bottom:1px dashed var(--greenText);background:linear-gradient(transparent 72%,var(--green) 72%);border-radius:2px}
 .immersive-writing-area .writing-toolbar{display:none!important}
 
+/* Reference-driven editor controls, motion and floating surfaces. */
+.immersive-statusbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.immersive-commandbar{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;padding:5px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 94%,transparent);box-shadow:0 7px 22px #1c2c2210;backdrop-filter:blur(12px)}
+.immersive-commandbar button{display:inline-flex;align-items:center;justify-content:center;min-width:31px;height:30px;padding:0 8px;border-radius:8px;color:var(--muted);font-size:11px;font-weight:650;transition:background .16s ease,color .16s ease,transform .16s ease}
+.immersive-commandbar button:hover,.immersive-commandbar button[aria-expanded=true]{background:var(--soft);color:var(--text);transform:translateY(-1px)}
+.immersive-commandbar .cmd-divider{width:1px;height:15px;margin:0 3px;background:var(--line)}
+.immersive-commandbar .cmd-spacer{flex:1}.immersive-commandbar .cmd-save{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;color:var(--muted)}.immersive-commandbar .cmd-save i{width:6px;height:6px;border-radius:50%;background:var(--greenText)}
+.immersive-float-anchor{position:relative}.immersive-popover{position:absolute;right:0;top:calc(100% + 10px);z-index:70;width:310px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 24px 70px #17251d2b;transform-origin:top right;animation:immersivePop .2s cubic-bezier(.16,1,.3,1) both}
+.immersive-popover[hidden]{display:none}.immersive-popover-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid var(--line)}.immersive-popover-head strong{font-size:13px}.immersive-popover-head button{height:auto;min-width:0;padding:3px 6px;color:var(--greenText);font-size:10px}
+.immersive-popover-section{margin-top:13px}.immersive-popover-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;color:var(--muted);font-size:10px;font-weight:700}.immersive-popover-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.immersive-popover-grid button{height:33px;border-radius:9px;background:var(--soft);font-size:10px}.immersive-popover-grid button.active{background:var(--text);color:var(--panel)}
+.immersive-popover input[type=range]{width:100%;accent-color:var(--greenText)}
+.immersive-format-label{display:inline!important}@keyframes immersivePop{from{opacity:0;transform:translateY(7px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes immersiveChapterIn{0%{opacity:0;transform:translateX(-14px) scale(.97)}65%{transform:translateX(2px) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes immersivePulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--greenText) 0%,transparent)}40%{box-shadow:0 0 0 7px color-mix(in srgb,var(--greenText) 14%,transparent)}}
+.immersive-chapter-row.newly-created{animation:immersiveChapterIn .42s cubic-bezier(.22,1,.36,1) both,immersivePulse .9s .18s ease-out}
+.context-setting-card{animation:immersivePop .24s cubic-bezier(.22,1,.36,1) both}.context-setting-card:nth-child(2){animation-delay:35ms}.context-setting-card:nth-child(3){animation-delay:70ms}.context-setting-card:nth-child(4){animation-delay:105ms}.context-setting-card:nth-child(n+5){animation-delay:140ms}
+.selection-float{padding:4px!important;border-radius:11px!important;background:var(--text)!important;box-shadow:0 12px 30px #17251d35!important;animation:immersivePop .16s cubic-bezier(.16,1,.3,1) both}.selection-float button{padding:7px 9px!important;color:var(--panel)!important}.selection-float button+button{border-left:1px solid #ffffff24}
+body.cs-editor-indent .immersive-writing-area>.rich-editor p{text-indent:2em}
+body.cs-editor-focus .main .editor.immersive-editor,body.cs-editor-focus .app .layout .main .editor.immersive-editor{grid-template-columns:0 minmax(0,1fr) 0!important;transition:grid-template-columns .35s cubic-bezier(.22,1,.36,1)}
+body.cs-editor-focus .immersive-directory{opacity:0;transform:translateX(-22px);pointer-events:none}body.cs-editor-focus .context-assistant{opacity:0;transform:translateX(22px);pointer-events:none}
+.immersive-directory,.context-assistant{transition:opacity .25s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+.modalback.show{animation:immersiveFade .18s ease both}.modalback.show .modal{animation:immersiveModalIn .23s cubic-bezier(.16,1,.3,1) both}.toast.show{display:block;animation:immersiveToast .28s cubic-bezier(.16,1,.3,1) both}
+@keyframes immersiveFade{from{opacity:0}to{opacity:1}}@keyframes immersiveModalIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:none}}@keyframes immersiveToast{from{opacity:0;transform:translate(-50%,12px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.immersive-popover,.immersive-chapter-row.newly-created,.context-setting-card,.modalback.show,.modalback.show .modal,.toast.show{animation:none!important}.immersive-directory,.context-assistant{transition:none!important}}
+@media(max-width:1040px){.immersive-format-label{display:none!important}.immersive-commandbar button{padding-inline:7px}.immersive-popover{right:-28px}}
+@media(max-width:850px){.immersive-commandbar{justify-content:flex-start;overflow-x:auto}.immersive-commandbar .cmd-spacer{display:none}.immersive-commandbar .cmd-save{margin-left:auto}.immersive-popover{position:fixed;left:12px;right:12px;top:68px;width:auto}}
+
 /* Right context assistant */
 body.cs-editor-immersive .main .editor.immersive-editor>.context-assistant{grid-column:3!important;grid-row:1!important;padding:18px 16px 14px!important;background:#f7f7f6!important;border:0!important;border-left:1px solid var(--line)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 .context-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 2px 13px}.context-head strong{font-size:14px}.context-head span{font-size:10px;color:var(--muted)}
@@ -2345,6 +2372,46 @@ function editorReferenceMarkup(raw){
  nodes.forEach(node=>{const value=node.nodeValue||'';if(!pattern.test(value)){pattern.lastIndex=0;return}pattern.lastIndex=0;const frag=document.createDocumentFragment();let last=0;value.replace(pattern,(match,_g,offset)=>{frag.append(document.createTextNode(value.slice(last,offset)));const mark=document.createElement('span');mark.className='editor-ref-keyword';mark.textContent=match;frag.append(mark);last=offset+match.length;return match});frag.append(document.createTextNode(value.slice(last)));node.replaceWith(frag)});
  return host.innerHTML;
 }
+function immersiveEditorControls(){
+ const typo=state.immersiveTypography||{font:'serif',size:17,line:1.95,width:720};
+ return `<div class="immersive-commandbar" role="toolbar" aria-label="写作工具">
+  <button title="加粗" onmousedown="event.preventDefault();rememberEditorSelection()" onclick="applyRichFormat('bold')"><b>B</b></button>
+  <button title="斜体" onmousedown="event.preventDefault();rememberEditorSelection()" onclick="applyRichFormat('italic')"><i>I</i></button>
+  <button title="下划线" onmousedown="event.preventDefault();rememberEditorSelection()" onclick="applyRichFormat('underline')"><u>U</u></button><span class="cmd-divider"></span>
+  <button title="引用块" onmousedown="event.preventDefault();rememberEditorSelection()" onclick="applyRichFormat('formatBlock','blockquote')">❝ <span class="immersive-format-label">引用</span></button>
+  <button title="切换首行缩进" onclick="toggleImmersiveIndent()">⇥ <span class="immersive-format-label">首行</span></button>
+  <button title="在正文插入图片" onclick="triggerImmersiveImage()">▧ <span class="immersive-format-label">插图</span></button>
+  <button title="查找与替换" onclick="openImmersiveFindReplace()">⌕ <span class="immersive-format-label">查找</span></button>
+  <span class="cmd-spacer"></span><span class="cmd-save"><i></i> 已保存</span>
+  <span class="immersive-float-anchor"><button id="immersiveTypoButton" aria-expanded="false" onclick="toggleImmersiveTypography(event)"><b style="font-family:Georgia,serif">Aa</b> <span class="immersive-format-label">排版</span></button>
+   <div id="immersiveTypography" class="immersive-popover" hidden onclick="event.stopPropagation()"><div class="immersive-popover-head"><strong>稿纸与排版调试器</strong><button onclick="resetImmersiveTypography()">恢复默认</button></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>正文字体</span></div><div class="immersive-popover-grid">${[['sans','无衬线'],['serif','书卷宋体'],['kai','复古楷体']].map(x=>`<button class="${typo.font===x[0]?'active':''}" onclick="setImmersiveTypography('font','${x[0]}')">${x[1]}</button>`).join('')}</div></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>字号大小</span><span>${typo.size}px</span></div><input type="range" min="14" max="22" step=".5" value="${typo.size}" oninput="setImmersiveTypography('size',this.value,true)"></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>行间距</span><span>${typo.line}</span></div><input type="range" min="1.6" max="2.3" step=".05" value="${typo.line}" oninput="setImmersiveTypography('line',this.value,true)"></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>版心宽度</span></div><div class="immersive-popover-grid">${[[620,'紧凑'],[720,'标准'],[840,'宽幅']].map(x=>`<button class="${Number(typo.width)===x[0]?'active':''}" onclick="setImmersiveTypography('width',${x[0]})">${x[1]}</button>`).join('')}</div></div>
+   </div></span>
+  <button title="专注模式" onclick="toggleImmersiveFocus()">⛶ <span class="immersive-format-label">${state.editorFocusMode?'退出专注':'专注'}</span></button>
+  <input id="immersiveImageInput" type="file" accept="image/*" hidden onchange="insertImmersiveImage(this)">
+ </div>`;
+}
+function applyImmersiveTypography(){
+ const t=state.immersiveTypography||{font:'serif',size:17,line:1.95,width:720};
+ const fonts={sans:'Inter,"Noto Sans SC",sans-serif',serif:'Georgia,"Songti SC","Noto Serif SC",serif',kai:'KaiTi,STKaiti,"Noto Serif SC",serif'};
+ document.documentElement.style.setProperty('--immersive-editor-font',fonts[t.font]||fonts.serif);document.documentElement.style.setProperty('--immersive-editor-size',`${t.size}px`);document.documentElement.style.setProperty('--immersive-editor-line',t.line);document.documentElement.style.setProperty('--immersive-editor-width',`${t.width}px`);
+}
+function toggleImmersiveTypography(e){e.stopPropagation();const p=document.getElementById('immersiveTypography'),b=document.getElementById('immersiveTypoButton');if(!p)return;const opening=p.hidden;p.hidden=!p.hidden;if(b)b.setAttribute('aria-expanded',String(opening))}
+function closeImmersiveTypography(){const p=document.getElementById('immersiveTypography'),b=document.getElementById('immersiveTypoButton');if(p)p.hidden=true;if(b)b.setAttribute('aria-expanded','false')}
+function setImmersiveTypography(key,value,live=false){
+ if(!state.immersiveTypography)state.immersiveTypography={font:'serif',size:17,line:1.95,width:720};state.immersiveTypography[key]=['size','line','width'].includes(key)?Number(value):value;applyImmersiveTypography();if(!live){render();requestAnimationFrame(()=>{const p=document.getElementById('immersiveTypography'),b=document.getElementById('immersiveTypoButton');if(p)p.hidden=false;if(b)b.setAttribute('aria-expanded','true')})}
+}
+function resetImmersiveTypography(){state.immersiveTypography={font:'serif',size:17,line:1.95,width:720};applyImmersiveTypography();render();toast('已恢复默认排版')}
+function toggleImmersiveFocus(){state.editorFocusMode=!state.editorFocusMode;document.body.classList.toggle('cs-editor-focus',state.editorFocusMode);toast(state.editorFocusMode?'已进入专注写作模式':'已退出专注模式');render()}
+function toggleImmersiveIndent(){state.editorIndentMode=!state.editorIndentMode;document.body.classList.toggle('cs-editor-indent',state.editorIndentMode);toast(state.editorIndentMode?'已开启全文首行缩进':'已关闭全文首行缩进')}
+function openImmersiveFindReplace(){openModal('正文查找与替换',`<label class="fieldlabel">查找内容</label><input id="immersiveFind" placeholder="输入要查找的文字"><label class="fieldlabel">替换为</label><input id="immersiveReplace" placeholder="输入替换后的文字">`,`<button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="executeImmersiveReplace()">全部替换</button>`);setTimeout(()=>document.getElementById('immersiveFind')?.focus(),0)}
+function executeImmersiveReplace(){const find=document.getElementById('immersiveFind')?.value||'',replace=document.getElementById('immersiveReplace')?.value||'';if(!find){toast('请输入查找内容');return}const el=document.getElementById('editBody');if(!el)return;const re=new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),count=(el.innerHTML.match(re)||[]).length;if(!count){toast('没有找到匹配内容');return}el.innerHTML=el.innerHTML.replace(re,replace);state.editBody=el.innerHTML;persistEditorDraft();closeModal();refreshEditorCount();toast(`已完成 ${count} 处替换`)}
+function triggerImmersiveImage(){document.getElementById('immersiveImageInput')?.click()}
+function insertImmersiveImage(input){const file=input.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const el=document.getElementById('editBody');if(!el)return;el.focus();restoreEditorSelection();document.execCommand('insertHTML',false,`<figure style="margin:1.6em 0;text-align:center"><img src="${reader.result}" alt="${esc(file.name)}" style="max-width:100%;border-radius:12px"><figcaption style="margin-top:7px;color:var(--muted);font-size:11px">${esc(file.name)}</figcaption></figure><p><br></p>`);state.editBody=el.innerHTML;persistEditorDraft();toast('插图已加入正文')};reader.readAsDataURL(file)}
+function clipSelectionToChapterExcerpt(){const picked=window.getSelection()?.toString().trim()||state.selectionSnippet||'';if(!picked){toast('请先选择正文文字');return}state.links.push({key:`${state.editTitle}::摘录::本章摘录`,text:picked,type:'摘录',name:'本章摘录',story:activeStory()?.name||''});state.contextAssistantTab='excerpts';const p=document.getElementById('selectionFloat');if(p)p.style.display='none';render();toast('已保存到本章摘录')}
 function editorView(){
  const full=state.editorMode==='full';
  if(!full){
@@ -2418,7 +2485,7 @@ function editorView(){
   const raw=state.editBody||'';
   const safe=editorReferenceMarkup(raw);
   centerContent=`<div id="editBody" class="rich-editor" contenteditable="true" oncontextmenu="openEditorFontContext(event)" data-placeholder="${state.docType==='剧情构思'?'整理情节线索、冲突、伏笔与待解决的问题……':'在这里继续你的故事……'}">${safe}</div>
-  <div class="selection-float" id="selectionFloat"><button onmousedown="event.preventDefault()" onclick="selectEditorText()">＋ 加入参考</button></div>`;
+  <div class="selection-float" id="selectionFloat"><button onmousedown="event.preventDefault()" onclick="selectEditorText()">＋ 关联设定</button><button onmousedown="event.preventDefault()" onclick="clipSelectionToChapterExcerpt()">摘录</button></div>`;
  }
  const docs=st?.docs||state.docs;const worldName=st?.world||'未关联宇宙';const liveCount=editorCharacterCount(state.editBody||'');
  return `<div class="immersive-editor-shell"><div class="editor immersive-editor" data-doc-type="${esc(state.docType)}">
@@ -2427,14 +2494,14 @@ function editorView(){
   <div class="immersive-directory-scroll">
    <div class="immersive-group-label"><span>${esc(worldName)}</span><small>所属宇宙</small></div>
    <div class="immersive-work-name"><span>《</span><input class="story-directory-title-input" aria-label="修改作品名称" value="${esc(st?.name||'未命名故事')}" onchange="renameCurrentStory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><span>》</span></div>
-   <div class="immersive-chapter-list">${docs.map((d,i)=>`<div class="immersive-chapter-row ${state.selectedDoc===d?'active':''}"><button type="button" onclick="switchDocByIndex(${i})" title="打开章节"><span>${esc(d)}</span><small>${state.selectedDoc===d?`<span class="csEditorCountMirror">${liveCount}</span>`:editorDocumentCount(st,d)}字</small></button><button class="immersive-chapter-delete" title="删除章节" aria-label="删除 ${esc(d)}" onclick="confirmDeleteChapter(${i})">×</button></div>`).join('')}</div>
+   <div class="immersive-chapter-list">${docs.map((d,i)=>`<div class="immersive-chapter-row ${state.selectedDoc===d?'active':''} ${state.editorJustCreated===d?'newly-created':''}"><button type="button" onclick="switchDocByIndex(${i})" title="打开章节"><span>${esc(d)}</span><small>${state.selectedDoc===d?`<span class="csEditorCountMirror">${liveCount}</span>`:editorDocumentCount(st,d)}字</small></button><button class="immersive-chapter-delete" title="删除章节" aria-label="删除 ${esc(d)}" onclick="confirmDeleteChapter(${i})">×</button></div>`).join('')}</div>
    <div class="immersive-subgroup"><div class="immersive-subgroup-title">设定与构思</div><button class="${state.docType==='大纲'?'active':''}" onclick="switchDoc('大纲','大纲')"><span>创作大纲</span><small>结构</small></button>${['人物设定','世界背景','剧情构思'].map(x=>`<button class="${state.docType===x?'active':''}" onclick="switchDoc('${x}','${x}')"><span>${x}</span><small>文档</small></button>`).join('')}</div>
   </div>
   <button class="immersive-exit" type="button" onclick="persistEditorDraft();state.editor=false;render()">← 返回创作空间</button>
  </aside>
  <section class="editor-center immersive-canvas">
   <div class="immersive-paper">
-   <div class="immersive-statusbar"><span class="immersive-breadcrumb">${esc(worldName)}　/　${esc(st?.name||'未命名故事')}</span><span class="immersive-save-state"><i></i> 已自动保存 · ${outline?'结构化大纲':setting?'设定档案':`<span class="csEditorCountMirror">${liveCount}</span> 字`}</span></div>
+   <div class="immersive-statusbar"><span class="immersive-breadcrumb">${esc(worldName)}　/　${esc(st?.name||'未命名故事')}</span><span class="immersive-save-state"><i></i> 已自动保存 · ${outline?'结构化大纲':setting?'设定档案':`<span class="csEditorCountMirror">${liveCount}</span> 字`}</span>${!outline&&!setting?immersiveEditorControls():''}</div>
    <div class="immersive-title-row">${state.docType==='正文'?`<input id="chapterRename" class="chapter-rename immersive-title" aria-label="修改章节名称" value="${esc(state.editTitle||'未命名文档')}" onchange="renameCurrentChapter(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`:`<h1 class="immersive-title">${esc(state.editTitle||'未命名文档')}</h1>`}<span class="tag">${esc(state.docType)}</span></div>
    <div class="immersive-writing-area">${centerContent}</div>
   </div>
@@ -2479,8 +2546,9 @@ function addChapterImmediately(){
  persistEditorDraft();const name=nextStoryChapterTitle();
  if(!st.docs)st.docs=[];st.docs.push(name);state.docs=st.docs;
  state.selectedDoc=name;state.editTitle=name;state.docType='正文';state.editBody='';
- state.docContents[`${st.id}::${name}`]='';render();
+ state.docContents[`${st.id}::${name}`]='';state.editorJustCreated=name;render();
  const el=document.getElementById('editBody');if(el)el.focus();
+ setTimeout(()=>{if(state.editorJustCreated===name)state.editorJustCreated=''},1100);
  toast(`已新增「${name}」，可直接写作`);
 }
 function switchDocByIndex(index){const name=activeStory()?.docs?.[index];if(name)switchDoc(name,'正文')}
@@ -3953,11 +4021,12 @@ function animateWorldPeopleCards(){
  }
  cards.forEach((card,index)=>card.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,delay:index*80,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
 }
-function render(){document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===(state.editor?(state.standaloneDocument?'ideas':'stories'):state.page)));updateNavHighlight();if(window.__csInitialized){clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,180)}const oldMenu=document.body.querySelector(':scope > #writingMenu');if(oldMenu)oldMenu.remove();document.body.classList.toggle('world-mode',state.page==='worlds'&&!state.editor);document.body.classList.toggle('cs-editor-immersive',!!(state.editor&&state.editorMode==='full'&&!state.standaloneDocument));if(state.editor){main.innerHTML=editorView();const title=document.getElementById('editTitle');if(title)title.addEventListener('input',e=>state.editTitle=e.target.value);const body=document.getElementById('editBody');if(body){body.addEventListener('input',e=>{state.editBody=body.isContentEditable?body.innerHTML:e.target.value;refreshEditorCount();clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(()=>{if(!state.standaloneDocument)persistEditorDraft();saveCreativeData()},350);});refreshEditorCount();body.addEventListener('mouseup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('keyup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('input',()=>{if(state.standaloneDocument)refreshStandaloneOutline()});}return}
+function render(){document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===(state.editor?(state.standaloneDocument?'ideas':'stories'):state.page)));updateNavHighlight();if(window.__csInitialized){clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,180)}const oldMenu=document.body.querySelector(':scope > #writingMenu');if(oldMenu)oldMenu.remove();document.body.classList.toggle('world-mode',state.page==='worlds'&&!state.editor);document.body.classList.toggle('cs-editor-immersive',!!(state.editor&&state.editorMode==='full'&&!state.standaloneDocument));document.body.classList.toggle('cs-editor-focus',!!(state.editor&&state.editorFocusMode));document.body.classList.toggle('cs-editor-indent',!!(state.editor&&state.editorIndentMode));if(state.editor){main.innerHTML=editorView();applyImmersiveTypography();const title=document.getElementById('editTitle');if(title)title.addEventListener('input',e=>state.editTitle=e.target.value);const body=document.getElementById('editBody');if(body){body.addEventListener('input',e=>{state.editBody=body.isContentEditable?body.innerHTML:e.target.value;refreshEditorCount();clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(()=>{if(!state.standaloneDocument)persistEditorDraft();saveCreativeData()},350);});refreshEditorCount();body.addEventListener('mouseup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('keyup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('input',()=>{if(state.standaloneDocument)refreshStandaloneOutline()});}return}
 let pages={home,ideas,threads,worlds,stories,materials,calendar};main.innerHTML=(pages[state.page]||home)();if(state.page==='worlds'){const hero=document.getElementById('world-top');if(hero){hero.addEventListener('pointerdown',v54StartCoverDrag);hero.addEventListener('pointermove',v54MoveCoverDrag);hero.addEventListener('pointerup',v54StopCoverDrag);hero.addEventListener('pointercancel',v54StopCoverDrag)}v54ApplyWorldLayout();if((state.worldArchiveNode||'home')==='home'&&state.worldSwitchMotion)initWorldScrollReveal();if((state.worldArchiveNode||'home')==='people')animateWorldPeopleCards()}}
 document.querySelectorAll('.nav[data-page]').forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
 document.getElementById('quickNav').addEventListener('click',openQuickCapture);
 document.getElementById('modalback').addEventListener('click',e=>{if(e.target.id==='modalback')closeModal()});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.writing-toolbar')&&!e.target.closest('.writing-menu'))closeWritingMenu()});
+document.addEventListener('click',e=>{if(!e.target.closest('.immersive-float-anchor'))closeImmersiveTypography()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.worldArchiveIndexOpen)worldIndexClose()});
 
 function syncArchitectureMapUi(){
@@ -5297,10 +5366,13 @@ body .app .layout .main .editor>.editor-center .writing-toolbar{position:relativ
 </style>
 
 <style id="v80-immersive-editor-final-precedence">
-body.cs-editor-immersive .app .layout .main .editor.immersive-editor{display:grid!important;grid-template-columns:240px minmax(0,1fr) 300px!important;gap:0!important;height:100dvh!important;min-height:0!important;align-items:stretch!important;overflow:hidden!important}
+body.cs-editor-immersive .app .layout .main .editor.immersive-editor{display:grid!important;grid-template-columns:240px minmax(0,1fr) 300px!important;gap:0!important;height:100dvh!important;min-height:0!important;align-items:stretch!important;overflow:hidden!important;transition:grid-template-columns .35s cubic-bezier(.22,1,.36,1)}
 body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-directory{display:flex!important;grid-column:1!important;grid-row:1!important;position:static!important;top:auto!important;height:100%!important;max-height:none!important;overflow:hidden!important}
 body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-canvas{display:block!important;grid-column:2!important;grid-row:1!important;position:static!important;height:100%!important;max-height:none!important;overflow-y:auto!important}
 body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.context-assistant{display:flex!important;grid-column:3!important;grid-row:1!important;position:static!important;top:auto!important;height:100%!important;max-height:none!important;overflow:hidden!important}
+body.cs-editor-immersive.cs-editor-focus .app .layout .main .editor.immersive-editor{grid-template-columns:0 minmax(0,1fr) 0!important}
+body.cs-editor-immersive .immersive-paper{width:min(100%,var(--immersive-editor-width,720px))}
+body.cs-editor-immersive .immersive-writing-area>.rich-editor{font-family:var(--immersive-editor-font,Georgia,"Songti SC",serif)!important;font-size:var(--immersive-editor-size,17px)!important;line-height:var(--immersive-editor-line,1.95)!important}
 @media(max-width:1120px){body.cs-editor-immersive .app .layout .main .editor.immersive-editor{grid-template-columns:210px minmax(0,1fr) 260px!important}}
 @media(max-width:850px){body.cs-editor-immersive .app .layout .main .editor.immersive-editor{grid-template-columns:minmax(0,1fr)!important;min-width:0!important}body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-directory,body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.context-assistant{display:none!important}body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-canvas{grid-column:1!important}}
 </style>
