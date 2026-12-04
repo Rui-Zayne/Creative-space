@@ -1264,6 +1264,75 @@ body.world-mode .wv-portal:not(.wv-enter-sequence) .wv-section,body.world-mode .
 @media(max-width:720px){#world-intro .v55-intro-note.v56-floating-note{width:min(var(--v56-note-width,60%),95%)!important}}
 </style>
 
+<style id="v80-immersive-writing-workbench">
+/* Immersive editor: preserve the existing Creative Space color and type system. */
+body.cs-editor-immersive{height:100dvh;overflow:hidden;background:var(--bg)!important}
+body.cs-editor-immersive .app{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+body.cs-editor-immersive .top,body.cs-editor-immersive .sidebar{display:none!important}
+body.cs-editor-immersive .layout{display:block;height:100dvh;min-height:0}
+body.cs-editor-immersive .main{height:100dvh;min-height:0;padding:0!important;overflow:hidden!important;background:var(--panel)}
+.immersive-editor-shell{height:100dvh;min-height:0;overflow:hidden;background:var(--panel)}
+body.cs-editor-immersive .main .editor.immersive-editor{display:grid!important;grid-template-columns:240px minmax(0,1fr) 300px!important;gap:0!important;width:100%;max-width:none;min-width:0;height:100dvh;min-height:0;align-items:stretch!important;overflow:hidden;background:var(--panel)}
+body.cs-editor-immersive .main .editor.immersive-editor>.editor-left,body.cs-editor-immersive .main .editor.immersive-editor>.editor-center,body.cs-editor-immersive .main .editor.immersive-editor>.editor-right{position:static!important;display:block!important;min-width:0!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+
+/* Left directory */
+.immersive-directory{grid-column:1!important;grid-row:1!important;padding:18px 14px 14px!important;background:#f7f7f6!important;border:0!important;border-right:1px solid var(--line)!important;display:flex!important;flex-direction:column}
+.immersive-rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 14px;border-bottom:1px solid var(--line)}
+.immersive-rail-head strong{font-size:13px;letter-spacing:.02em;color:var(--muted)}
+.immersive-new-chapter{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:9px;background:var(--text);color:var(--panel);font-size:12px;font-weight:700;transition:.18s ease}
+.immersive-new-chapter:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.immersive-new-chapter span{font-size:15px;line-height:1}
+.immersive-directory-scroll{flex:1;min-height:0;overflow-y:auto;padding:15px 1px 24px;scrollbar-width:thin;scrollbar-color:#cbd3cd transparent}
+.immersive-group-label{display:flex;justify-content:space-between;align-items:center;padding:2px 8px;color:var(--muted);font-size:11px}
+.immersive-group-label span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.immersive-group-label small{font-size:10px;flex:none}
+.immersive-work-name{display:flex;align-items:center;margin:8px 4px 10px;color:var(--text);font-family:Georgia,"Songti SC",serif}
+.immersive-work-name input{min-width:0;padding:5px 1px;border:0;border-radius:0;background:transparent;font-family:inherit;font-size:14px;font-weight:700}
+.immersive-work-name input:focus{outline:0;border-bottom:1px solid var(--muted)}
+.immersive-chapter-list{display:flex;flex-direction:column;gap:3px}
+.immersive-chapter-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:center;border-radius:10px;color:#59605b}
+.immersive-chapter-row>button:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%;padding:10px 9px;text-align:left;border-radius:10px}
+.immersive-chapter-row>button:first-child span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.immersive-chapter-row>button:first-child small{flex:none;color:var(--muted);font-size:10px}
+.immersive-chapter-row:hover{background:var(--soft)}
+.immersive-chapter-row.active{background:var(--text);color:var(--panel)}
+.immersive-chapter-row.active>button:first-child span{font-weight:700}.immersive-chapter-row.active>button:first-child small{color:var(--panel);opacity:.68}
+.immersive-chapter-delete{width:24px;height:30px;border-radius:7px;opacity:0;color:inherit;font-size:15px}.immersive-chapter-row:hover .immersive-chapter-delete{opacity:.65}.immersive-chapter-delete:hover{opacity:1!important;background:#ffffff18}
+.immersive-subgroup{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}.immersive-subgroup-title{padding:0 8px 8px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em}
+.immersive-subgroup>button{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;border-radius:8px;text-align:left;color:#59605b;font-size:12px}.immersive-subgroup>button small{font-size:10px;color:var(--muted)}.immersive-subgroup>button:hover,.immersive-subgroup>button.active{background:var(--soft);color:var(--text)}.immersive-subgroup>button.active span{font-weight:700}
+.immersive-exit{flex:none;width:100%;padding:10px 9px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:left}.immersive-exit:hover{color:var(--text)}
+
+/* Center writing canvas */
+body.cs-editor-immersive .main .editor.immersive-editor>.immersive-canvas{grid-column:2!important;grid-row:1!important;padding:0 clamp(28px,5vw,76px)!important;background:var(--panel)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}
+.immersive-paper{width:min(100%,720px);min-height:100%;margin:0 auto;padding:24px 0 110px}
+.immersive-statusbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 0 22px;background:linear-gradient(var(--panel) 76%,transparent);color:var(--muted);font-size:11px}
+.immersive-breadcrumb{display:inline-flex;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 10px;border-radius:99px;background:var(--soft);color:#66706a}
+.immersive-save-state{display:flex;align-items:center;white-space:nowrap}.immersive-save-state i{width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--greenText);box-shadow:0 0 0 4px var(--green)}
+.immersive-title-row{display:flex;align-items:flex-start;gap:12px;margin:13px 0 34px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.immersive-title-row .tag{flex:none;margin-top:9px;background:var(--soft);color:var(--muted)}
+.immersive-title{min-width:0;width:100%;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--text)!important;font-family:Georgia,"Songti SC","Noto Serif SC",serif!important;font-size:clamp(28px,3.2vw,42px)!important;font-weight:750!important;line-height:1.25!important;letter-spacing:-.025em!important;box-shadow:none!important}
+input.immersive-title:focus{outline:0!important}
+.immersive-writing-area{min-height:calc(100dvh - 150px)}
+body.cs-editor-immersive .immersive-writing-area>.rich-editor{box-sizing:border-box!important;display:block!important;width:100%!important;height:auto!important;min-height:calc(100dvh - 245px)!important;max-height:none!important;margin:0!important;padding:0 0 80px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;resize:none;color:var(--text);font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:17px;line-height:1.95!important;letter-spacing:.01em;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--greenText)}
+body.cs-editor-immersive .immersive-writing-area>.rich-editor:focus{outline:0!important;border:0!important;box-shadow:none!important}
+body.cs-editor-immersive .rich-editor p{margin:0 0 1.15em}.editor-ref-keyword{padding:0 .08em;border-bottom:1px dashed var(--greenText);background:linear-gradient(transparent 72%,var(--green) 72%);border-radius:2px}
+.immersive-writing-area .writing-toolbar{display:none!important}
+
+/* Right context assistant */
+body.cs-editor-immersive .main .editor.immersive-editor>.context-assistant{grid-column:3!important;grid-row:1!important;padding:18px 16px 14px!important;background:#f7f7f6!important;border:0!important;border-left:1px solid var(--line)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.context-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 2px 13px}.context-head strong{font-size:14px}.context-head span{font-size:10px;color:var(--muted)}
+.context-tabs{display:flex;gap:4px;padding:4px;border-radius:11px;background:var(--soft)}.context-tabs button{flex:1;padding:7px;border-radius:8px;color:var(--muted);font-size:12px}.context-tabs button.active{background:var(--panel);color:var(--text);font-weight:700;box-shadow:0 1px 4px #0000000a}
+.context-panel{flex:1;min-height:0;overflow-y:auto;padding:13px 1px 20px;scrollbar-width:thin;scrollbar-color:#cbd3cd transparent}
+.context-card-flow,.context-excerpt-flow{display:flex;flex-direction:column}.context-setting-card{position:relative;width:100%;padding:13px 3px 14px;border-bottom:1px solid var(--line);text-align:left}.context-setting-card:hover{background:linear-gradient(90deg,transparent,var(--soft),transparent)}
+.context-setting-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.context-setting-name{display:inline-flex;align-items:center;gap:7px;min-width:0}.context-setting-name .lucide{color:var(--greenText)}.context-setting-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.context-setting-head em{flex:none;max-width:112px;padding:3px 7px;border-radius:99px;background:var(--soft);color:var(--muted);font-size:9px;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.context-setting-summary{display:-webkit-box;margin:8px 0 4px;color:#717974;font-size:11px;line-height:1.65;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.context-setting-kind{color:#9aa19d;font-size:9px;letter-spacing:.08em}
+.context-selection{position:relative;margin-bottom:8px;padding:12px;border-radius:10px;background:var(--green)}.context-selection small,.context-selection span{display:block;color:var(--greenText);font-size:10px}.context-selection p{max-height:72px;margin:6px 0;color:var(--text);font-size:12px;line-height:1.55;overflow:auto}.context-selection button{position:absolute;right:8px;top:8px;color:var(--greenText);font-size:10px}
+.context-excerpt{padding:13px 3px 15px;border-bottom:1px solid var(--line)}.context-excerpt small{color:var(--greenText);font-size:10px}.context-excerpt p{margin:6px 0 0;color:#626b65;font-size:12px;line-height:1.7}.context-empty{padding:48px 12px;color:var(--muted);font-size:12px;line-height:1.8;text-align:center}
+.context-footer{display:flex;gap:6px;padding-top:10px;border-top:1px solid var(--line)}.context-footer button{flex:1;padding:8px;border-radius:8px;background:var(--panel);color:#626a65;font-size:11px}.context-footer button:hover{color:var(--text)}
+
+@media(max-width:1120px){body.cs-editor-immersive .main .editor.immersive-editor{grid-template-columns:210px minmax(0,1fr) 260px!important}.immersive-paper{width:min(100%,680px)}body.cs-editor-immersive .main .editor.immersive-editor>.immersive-canvas{padding-inline:28px!important}}
+@media(max-width:850px){body.cs-editor-immersive .main{overflow:hidden!important}body.cs-editor-immersive .main .editor.immersive-editor{display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0!important}.immersive-directory,.context-assistant{display:none!important}body.cs-editor-immersive .main .editor.immersive-editor>.immersive-canvas{grid-column:1!important;padding-inline:20px!important}.immersive-statusbar{gap:8px}.immersive-breadcrumb{max-width:52%}.immersive-title{font-size:30px!important}}
+</style>
+
 <style id="v79-world-architecture-map">
 .wa-architecture .wa-record-header{padding-bottom:18px}
 .wa-architecture-stage{width:100%;min-height:520px;padding:10px 0 32px;overflow:visible;background:radial-gradient(circle at 50% 44%,rgba(237,244,251,.55),rgba(255,255,255,0) 67%)}
@@ -2258,8 +2327,23 @@ function refreshEditorCount(){
  const body=document.getElementById('editBody');
  if(!body)return;
  const html=body.isContentEditable?body.innerHTML:body.value;
- const el=document.getElementById('csLiveEditorCount');
- if(el)el.textContent=String(editorCharacterCount(html));
+ const count=String(editorCharacterCount(html));
+ document.querySelectorAll('#csLiveEditorCount,.csEditorCountMirror').forEach(el=>el.textContent=count);
+}
+function editorDocumentCount(st,name){
+ const value=state.docContents[`${st?.id||state.activeStoryId}::${name}`]??state.docContents[name]??'';
+ return typeof value==='string'?editorCharacterCount(value):0;
+}
+function editorReferenceMarkup(raw){
+ const safe=String(raw||'').includes('<')?String(raw||''):esc(raw||'').replace(/\n/g,'<br>');
+ const linked=[...new Set((state.links||[]).filter(x=>String(x.key||'').startsWith((state.editTitle||'')+'::')).map(x=>String(x.name||'').trim()).filter(Boolean))];
+ if(!linked.length)return safe;
+ const host=document.createElement('div');host.innerHTML=safe;
+ const pattern=new RegExp('('+linked.sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g');
+ const nodes=[];const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode())if(!walker.currentNode.parentElement?.closest('.editor-ref-keyword'))nodes.push(walker.currentNode);
+ nodes.forEach(node=>{const value=node.nodeValue||'';if(!pattern.test(value)){pattern.lastIndex=0;return}pattern.lastIndex=0;const frag=document.createDocumentFragment();let last=0;value.replace(pattern,(match,_g,offset)=>{frag.append(document.createTextNode(value.slice(last,offset)));const mark=document.createElement('span');mark.className='editor-ref-keyword';mark.textContent=match;frag.append(mark);last=offset+match.length;return match});frag.append(document.createTextNode(value.slice(last)));node.replaceWith(frag)});
+ return host.innerHTML;
 }
 function editorView(){
  const full=state.editorMode==='full';
@@ -2332,32 +2416,31 @@ function editorView(){
   <div class="asset-grid" style="margin-top:12px">${assets.map(a=>`<div class="asset-card"><div class="asset-preview">${a.src?`<img src="${a.src}" alt="">`:'${icon("image",24)}'}</div><div class="asset-info">${esc(a.name)}</div></div>`).join('')||'<div class="tiny">暂无图片素材</div>'}</div>`;
  }else{
   const raw=state.editBody||'';
-  const safe=raw.includes('<')?raw:esc(raw).replace(/\n/g,'<br>');
-  centerContent=`${writingToolbar()}
-  <div id="editBody" class="rich-editor" contenteditable="true" oncontextmenu="openEditorFontContext(event)" data-placeholder="${state.docType==='剧情构思'?'整理情节线索、冲突、伏笔与待解决的问题……':'在这里继续你的故事……'}">${safe}</div>
+  const safe=editorReferenceMarkup(raw);
+  centerContent=`<div id="editBody" class="rich-editor" contenteditable="true" oncontextmenu="openEditorFontContext(event)" data-placeholder="${state.docType==='剧情构思'?'整理情节线索、冲突、伏笔与待解决的问题……':'在这里继续你的故事……'}">${safe}</div>
   <div class="selection-float" id="selectionFloat"><button onmousedown="event.preventDefault()" onclick="selectEditorText()">＋ 加入参考</button></div>`;
  }
- return `<div class="row" style="margin-bottom:18px"><button class="btn" onclick="state.editor=false;render()">← 返回创作空间</button><span class="pill">自动保存已开启</span></div>
- <div class="editor ${state.leftPanelCollapsed?'collapsed-left':''} ${state.rightPanelCollapsed?'collapsed-right':''}">
- <aside class="editor-left ${state.leftPanelCollapsed?'is-collapsed':''}">
- <div class="story-directory-title editable"><span>《</span><input class="story-directory-title-input" aria-label="修改作品名称" title="点击修改作品名称，回车或离开输入框保存" value="${esc(st?.name||'未命名故事')}" onchange="renameCurrentStory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}else if(event.key==='Escape'){this.value='${esc(st?.name||'未命名故事')}';this.blur()}"><span>》</span></div>
- <div class="panel-heading"><strong>文档目录</strong><button class="panel-toggle" title="${state.leftPanelCollapsed?'展开文档目录':'收起文档目录'}" aria-label="${state.leftPanelCollapsed?'展开文档目录':'收起文档目录'}" onclick="toggleEditorPanel('left')">${icon(state.leftPanelCollapsed?'arrow-right':'arrow-left',15)}</button></div>
- <div class="tree-section-head"><div class="treeitem tree-section-title">${icon("book",16)} 故事正文</div><button class="tree-add" title="新建章节" aria-label="新建章节" onclick="addChapterImmediately()">${icon('plus',15)}</button></div>
- ${(st?.docs||state.docs).map((d,i)=>`<div class="chapter-row ${state.selectedDoc===d?'active':''}"><button class="treeitem chapter-item ${state.selectedDoc===d?'active':''}" onclick="switchDocByIndex(${i})" title="打开章节">${esc(d)}</button><button class="chapter-delete" title="删除章节" aria-label="删除 ${esc(d)}" onclick="confirmDeleteChapter(${i})">×</button></div>`).join('')}
- <div class="divider tree-divider"></div>
- <div class="tree-section-head"><b>设定与构思文档</b><button class="tree-add" title="新建文档" aria-label="新建文档" onclick="openCreateDoc()">${icon('plus',15)}</button></div>
- <div class="treeitem outline-item ${state.docType==='大纲'?'active':''}" onclick="switchDoc('大纲','大纲')">创作大纲</div>
- ${['人物设定','世界背景','剧情构思'].map(x=>`<div class="treeitem ${state.docType===x?'active':''}" onclick="switchDoc('${x}','${x}')">${x}</div>`).join('')}
+ const docs=st?.docs||state.docs;const worldName=st?.world||'未关联宇宙';const liveCount=editorCharacterCount(state.editBody||'');
+ return `<div class="immersive-editor-shell"><div class="editor immersive-editor" data-doc-type="${esc(state.docType)}">
+ <aside class="editor-left immersive-directory">
+  <div class="immersive-rail-head"><strong>作品与章节目录</strong><button class="immersive-new-chapter" type="button" onclick="addChapterImmediately()"><span>＋</span> 新章</button></div>
+  <div class="immersive-directory-scroll">
+   <div class="immersive-group-label"><span>${esc(worldName)}</span><small>所属宇宙</small></div>
+   <div class="immersive-work-name"><span>《</span><input class="story-directory-title-input" aria-label="修改作品名称" value="${esc(st?.name||'未命名故事')}" onchange="renameCurrentStory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><span>》</span></div>
+   <div class="immersive-chapter-list">${docs.map((d,i)=>`<div class="immersive-chapter-row ${state.selectedDoc===d?'active':''}"><button type="button" onclick="switchDocByIndex(${i})" title="打开章节"><span>${esc(d)}</span><small>${state.selectedDoc===d?`<span class="csEditorCountMirror">${liveCount}</span>`:editorDocumentCount(st,d)}字</small></button><button class="immersive-chapter-delete" title="删除章节" aria-label="删除 ${esc(d)}" onclick="confirmDeleteChapter(${i})">×</button></div>`).join('')}</div>
+   <div class="immersive-subgroup"><div class="immersive-subgroup-title">设定与构思</div><button class="${state.docType==='大纲'?'active':''}" onclick="switchDoc('大纲','大纲')"><span>创作大纲</span><small>结构</small></button>${['人物设定','世界背景','剧情构思'].map(x=>`<button class="${state.docType===x?'active':''}" onclick="switchDoc('${x}','${x}')"><span>${x}</span><small>文档</small></button>`).join('')}</div>
+  </div>
+  <button class="immersive-exit" type="button" onclick="persistEditorDraft();state.editor=false;render()">← 返回创作空间</button>
  </aside>
- <section class="editor-center">
- <div class="tiny">${esc(st?.name||'故事')} / ${state.docType==='大纲'?'创作大纲':state.docType==='正文'?'故事正文':state.docType} / ${esc(state.editTitle||'未命名文档')}</div>
- <div class="row" style="margin:8px 0 12px;flex-wrap:wrap">${state.docType==='正文'?`<input id="chapterRename" class="chapter-rename" aria-label="修改章节名称" title="点击修改章节名称，回车或离开输入框保存" value="${esc(state.editTitle||'未命名文档')}" onchange="renameCurrentChapter(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`:`<h1 style="font-size:29px;margin:0">${esc(state.editTitle||'未命名文档')}</h1>`}<span class="tag">${state.docType}</span></div>
- <div class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:14px">${typeTabs.map(t=>`<button class="btn small ${state.docType===t?'soft':''}" onclick="setDocType('${t}')">${t}</button>`).join('')}</div>
- ${centerContent}
- <div class="row" style="margin-top:16px"><span class="tiny">字数：${outline?'结构化大纲':setting?'设定档案':`<span id="csLiveEditorCount">${editorCharacterCount(state.editBody||'')}</span>`} · 最后编辑：刚刚</span><div class="row"><button class="btn" onclick="switchEditorMode('quick')">切换为快速片段</button><button class="btn primary" onclick="saveEditor()">保存内容</button></div></div>
+ <section class="editor-center immersive-canvas">
+  <div class="immersive-paper">
+   <div class="immersive-statusbar"><span class="immersive-breadcrumb">${esc(worldName)}　/　${esc(st?.name||'未命名故事')}</span><span class="immersive-save-state"><i></i> 已自动保存 · ${outline?'结构化大纲':setting?'设定档案':`<span class="csEditorCountMirror">${liveCount}</span> 字`}</span></div>
+   <div class="immersive-title-row">${state.docType==='正文'?`<input id="chapterRename" class="chapter-rename immersive-title" aria-label="修改章节名称" value="${esc(state.editTitle||'未命名文档')}" onchange="renameCurrentChapter(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`:`<h1 class="immersive-title">${esc(state.editTitle||'未命名文档')}</h1>`}<span class="tag">${esc(state.docType)}</span></div>
+   <div class="immersive-writing-area">${centerContent}</div>
+  </div>
  </section>
- ${referencePanel()}
- </div>`;
+ ${contextAssistantPanel()}
+ </div></div>`;
 }
 function openQuickLinks(){
  const selectedThread=state.quickAssociation?.threadName||'';
@@ -2515,12 +2598,12 @@ function selectEditorText(){
  if(el.isContentEditable)picked=window.getSelection()?.toString().trim()||'';
  else picked=el.value.slice(el.selectionStart,el.selectionEnd).trim();
  if(!picked){toast('先在正文中选中一段文字');return}
- state.selectionSnippet=picked;state.referenceTab='人物';state.rightPanelCollapsed=false;const pop=document.getElementById('selectionFloat');if(pop)pop.style.display='none';render();toast('已放入右侧写作参考，选择人物或世界即可关联');
+ state.selectionSnippet=picked;state.referenceTab='人物';state.contextAssistantTab='settings';state.rightPanelCollapsed=false;const pop=document.getElementById('selectionFloat');if(pop)pop.style.display='none';render();toast('已放入右侧参考助手，选择人物或世界即可关联');
 }
 function openSelectionLinkFromContext(e){
  const picked=window.getSelection()?.toString().trim()||'';
  if(!picked)return;
- e.preventDefault();state.selectionSnippet=picked;state.referenceTab='人物';state.rightPanelCollapsed=false;render();
+ e.preventDefault();state.selectionSnippet=picked;state.referenceTab='人物';state.contextAssistantTab='settings';state.rightPanelCollapsed=false;render();
 }
 function addSelectionAsReference(type,name){
  const val=state.selectionSnippet;if(!val){toast('请先选择正文内容');return}
@@ -2540,6 +2623,15 @@ function referencePanel(){
  const actionLabel=tab==='人物'?'新建人物':tab==='世界'?'查阅世界设定':tab==='素材'?'添加素材':'查看章节';
  const st=activeStory();
  return `<aside class="editor-right ${state.rightPanelCollapsed?'is-collapsed':''}"><div class="panel-heading"><strong>当前归属 / 写作参考</strong><button class="panel-toggle" title="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" aria-label="${state.rightPanelCollapsed?'展开写作参考':'收起写作参考'}" onclick="toggleEditorPanel('right')">${icon(state.rightPanelCollapsed?'arrow-left':'arrow-right',15)}</button></div><b>当前归属</b><div class="ownership-box"><div><small>所属故事</small><b>《${esc(st?.name||'未关联')}》</b></div><div><small>所属世界</small><b>${esc(st?.world||'暂未关联')}</b></div><p>文档在当前故事目录中创建时自动归属该故事；世界归属继承自故事，不根据正文内容自动猜测。</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn small" onclick="openStoryWorldLinker()">${st?.world&&st.world!=='暂未关联'?'更换世界':'＋ 关联世界'}</button><button class="btn small" onclick="openStorySwitcher()">切换当前故事</button></div></div><div class="divider"></div><b>写作参考</b><div class="reference-tabs">${tabs.map(t=>`<button class="${tab===t?'active':''}" onclick="state.referenceTab='${t}';render()">${t}</button>`).join('')}</div>${state.selectionSnippet?`<div class="selection-ref"><small>已选中文字</small><p>${esc(state.selectionSnippet)}</p><small class="reference-selection-tip">点击下方人物或世界设定，即可关联</small><button class="btn small" onclick="state.selectionSnippet='';render()">取消</button></div>`:''}<div class="reference-list">${body}</div>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).length?`<div class="divider"></div><b>本页关联摘录</b>${state.links.filter(x=>x.key.startsWith((state.editTitle||'')+'::')).map(x=>`<div class="selection-ref"><small>${esc(x.type)} · ${esc(x.name)}</small><p>${esc(x.text)}</p></div>`).join('')}`:''}<button class="btn small" style="width:100%;margin-top:12px" onclick="${action}">＋ ${actionLabel}</button></aside>`;
+}
+function contextAssistantPanel(){
+ const tab=state.contextAssistantTab||'settings',st=activeStory(),world=st?.world||'';
+ const people=(state.characters||[]).map(c=>({kind:'人物',name:c.name,badge:c.role||'人物设定',summary:c.desc||c.summary||'尚未补充人物摘要',action:`state.selectionSnippet?addSelectionAsReference('人物','${esc(c.name)}'):openCharacterDetailByName('${esc(c.name)}')`,icon:'users'}));
+ const places=(state.worldSettings||[]).map((x,i)=>({...x,i})).filter(x=>!world||(x.world||'改造日')===world).map(x=>({kind:x.type||'设定',name:x.name,badge:x.type||'世界设定',summary:x.desc||'尚未补充设定摘要',action:`state.selectionSnippet?addSelectionAsReference('世界','${esc(x.name)}'):showWorldSetting(${x.i})`,icon:'globe'}));
+ const settings=[...people,...places],links=(state.links||[]).filter(x=>String(x.key||'').startsWith((state.editTitle||'')+'::'));
+ const settingsBody=`${state.selectionSnippet?`<div class="context-selection"><small>待关联文字</small><p>${esc(state.selectionSnippet)}</p><span>点击下方任一设定完成关联</span><button onclick="state.selectionSnippet='';render()">取消</button></div>`:''}<div class="context-card-flow">${settings.map(item=>`<button class="context-setting-card" type="button" onclick="${item.action}"><span class="context-setting-head"><span class="context-setting-name">${icon(item.icon,15)} <b>${esc(item.name)}</b></span><em>${esc(item.badge)}</em></span><span class="context-setting-summary">${esc(item.summary)}</span><span class="context-setting-kind">${esc(item.kind)}</span></button>`).join('')||'<div class="context-empty">当前作品还没有人物或世界设定。</div>'}</div>`;
+ const excerptsBody=`<div class="context-excerpt-flow">${links.map(x=>`<article class="context-excerpt"><small>${esc(x.type)} · ${esc(x.name)}</small><p>${esc(x.text)}</p></article>`).join('')||'<div class="context-empty">本章还没有关联摘录。<br>在正文中划选文字即可加入。</div>'}</div>`;
+ return `<aside class="editor-right context-assistant"><div class="context-head"><strong>上下文参考助手</strong><span>${links.length} 条关联</span></div><div class="context-tabs" role="tablist"><button class="${tab==='settings'?'active':''}" onclick="state.contextAssistantTab='settings';render()">设定速查</button><button class="${tab==='excerpts'?'active':''}" onclick="state.contextAssistantTab='excerpts';render()">本章摘录</button></div><div class="context-panel">${tab==='settings'?settingsBody:excerptsBody}</div><div class="context-footer"><button onclick="openNewCharacter()">＋ 新建人物</button><button onclick="openWorldSettingPicker()">＋ 世界设定</button></div></aside>`;
 }
 function openSelectionLink(){
  const options=[...state.characters.map(c=>({type:'人物',name:c.name})),...state.worldSettings.map(x=>({type:'世界',name:x.name}))];
@@ -3861,7 +3953,7 @@ function animateWorldPeopleCards(){
  }
  cards.forEach((card,index)=>card.animate([{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'translateY(0)'}],{duration:560,delay:index*80,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
 }
-function render(){document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===(state.editor?(state.standaloneDocument?'ideas':'stories'):state.page)));updateNavHighlight();if(window.__csInitialized){clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,180)}const oldMenu=document.body.querySelector(':scope > #writingMenu');if(oldMenu)oldMenu.remove();document.body.classList.toggle('world-mode',state.page==='worlds'&&!state.editor);if(state.editor){main.innerHTML=editorView();const title=document.getElementById('editTitle');if(title)title.addEventListener('input',e=>state.editTitle=e.target.value);const body=document.getElementById('editBody');if(body){body.addEventListener('input',e=>{state.editBody=body.isContentEditable?body.innerHTML:e.target.value;refreshEditorCount();clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,350);});refreshEditorCount();body.addEventListener('mouseup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('keyup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('input',()=>{if(state.standaloneDocument)refreshStandaloneOutline()});}return}
+function render(){document.querySelectorAll('.nav[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===(state.editor?(state.standaloneDocument?'ideas':'stories'):state.page)));updateNavHighlight();if(window.__csInitialized){clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,180)}const oldMenu=document.body.querySelector(':scope > #writingMenu');if(oldMenu)oldMenu.remove();document.body.classList.toggle('world-mode',state.page==='worlds'&&!state.editor);document.body.classList.toggle('cs-editor-immersive',!!(state.editor&&state.editorMode==='full'&&!state.standaloneDocument));if(state.editor){main.innerHTML=editorView();const title=document.getElementById('editTitle');if(title)title.addEventListener('input',e=>state.editTitle=e.target.value);const body=document.getElementById('editBody');if(body){body.addEventListener('input',e=>{state.editBody=body.isContentEditable?body.innerHTML:e.target.value;refreshEditorCount();clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(()=>{if(!state.standaloneDocument)persistEditorDraft();saveCreativeData()},350);});refreshEditorCount();body.addEventListener('mouseup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('keyup',()=>{rememberEditorSelection();showSelectionFloat()});body.addEventListener('input',()=>{if(state.standaloneDocument)refreshStandaloneOutline()});}return}
 let pages={home,ideas,threads,worlds,stories,materials,calendar};main.innerHTML=(pages[state.page]||home)();if(state.page==='worlds'){const hero=document.getElementById('world-top');if(hero){hero.addEventListener('pointerdown',v54StartCoverDrag);hero.addEventListener('pointermove',v54MoveCoverDrag);hero.addEventListener('pointerup',v54StopCoverDrag);hero.addEventListener('pointercancel',v54StopCoverDrag)}v54ApplyWorldLayout();if((state.worldArchiveNode||'home')==='home'&&state.worldSwitchMotion)initWorldScrollReveal();if((state.worldArchiveNode||'home')==='people')animateWorldPeopleCards()}}
 document.querySelectorAll('.nav[data-page]').forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
 document.getElementById('quickNav').addEventListener('click',openQuickCapture);
@@ -5202,4 +5294,13 @@ body .app .layout .main .editor>.editor-center .writing-toolbar{position:relativ
   overflow:hidden!important;
   text-overflow:ellipsis!important;
 }
+</style>
+
+<style id="v80-immersive-editor-final-precedence">
+body.cs-editor-immersive .app .layout .main .editor.immersive-editor{display:grid!important;grid-template-columns:240px minmax(0,1fr) 300px!important;gap:0!important;height:100dvh!important;min-height:0!important;align-items:stretch!important;overflow:hidden!important}
+body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-directory{display:flex!important;grid-column:1!important;grid-row:1!important;position:static!important;top:auto!important;height:100%!important;max-height:none!important;overflow:hidden!important}
+body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-canvas{display:block!important;grid-column:2!important;grid-row:1!important;position:static!important;height:100%!important;max-height:none!important;overflow-y:auto!important}
+body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.context-assistant{display:flex!important;grid-column:3!important;grid-row:1!important;position:static!important;top:auto!important;height:100%!important;max-height:none!important;overflow:hidden!important}
+@media(max-width:1120px){body.cs-editor-immersive .app .layout .main .editor.immersive-editor{grid-template-columns:210px minmax(0,1fr) 260px!important}}
+@media(max-width:850px){body.cs-editor-immersive .app .layout .main .editor.immersive-editor{grid-template-columns:minmax(0,1fr)!important;min-width:0!important}body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-directory,body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.context-assistant{display:none!important}body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.immersive-canvas{grid-column:1!important}}
 </style>
