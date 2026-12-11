@@ -29,6 +29,12 @@
     return `<button class="w80-person" onclick="worldArchivePerson('${p.id}')"><span class="w80-person-portrait">${portrait}<i class="w80-person-id">ID-${String(i+17).padStart(4,'0')}</i></span><b>${esc(p.name)}</b><small>${esc(p.role||'身份待设')}</small></button>`;
   };
 
+  /* The latest public build referenced this renderer but did not define it. */
+  window.worldArchiveSection=window.worldArchiveSection||function(group){
+    const entries=worldArchiveGroup(group),label=worldArchiveGroupLabel(group);
+    return `<div class="wa-article"><div class="wa-record-header"><div class="wa-record-top"><span class="wa-eyebrow">WORLD ARCHIVE / ${esc(String(group).toUpperCase())}</span><button class="btn small" onclick="worldArchiveCreate()">＋ 新增档案</button></div><h2>${esc(label)}</h2><p>按类别查阅当前世界的设定；每一份档案都可以独立编辑并关联人物与故事。</p></div><div class="wa-article-body">${entries.length?`<div class="wa-article-grid">${entries.map(worldArchiveCard).join('')}</div>`:`<div class="softcard"><b>这个分类还是空的</b><p class="tiny">从第一份「${esc(label)}」档案开始，让世界逐渐显形。</p><button class="btn small" onclick="worldArchiveCreate()">＋ 创建第一份档案</button></div>`}</div></div>`;
+  };
+
   window.worldArchiveHome=function(){
     const info=worldPageValues(),name=archiveWorldName(),index=archiveWorldNames().indexOf(name)+1;
     const settings=(state.worldSettings||[]).map((x,i)=>({...x,i})).filter(x=>(x.world||'改造日')===name);
