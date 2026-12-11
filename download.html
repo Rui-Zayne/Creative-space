@@ -5,40 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>下载 Creative Space</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6f3;color:#172019;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}.card{width:min(92vw,440px);padding:38px;border:1px solid #dfe5e0;border-radius:24px;background:#fff;box-shadow:0 24px 70px #18312216;text-align:center}.mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 20px;border-radius:50%;background:#183d2b;color:#fff;font-size:22px}h1{margin:0 0 10px;font-size:24px}p{margin:0 0 24px;color:#748078;font-size:14px;line-height:1.7}button{width:100%;padding:14px 18px;border:0;border-radius:12px;background:#1d2420;color:#fff;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin-top:14px;color:#278554;font-size:12px}.hint{margin-top:18px;color:#9aa39d;font-size:11px}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6f3;color:#172019;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}.card{width:min(92vw,440px);padding:38px;border:1px solid #dfe5e0;border-radius:24px;background:#fff;box-shadow:0 24px 70px #18312216;text-align:center}.mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 20px;border-radius:50%;background:#183d2b;color:#fff;font-size:22px}h1{margin:0 0 10px;font-size:24px}p{margin:0 0 24px;color:#748078;font-size:14px;line-height:1.7}.download{display:block;width:100%;padding:14px 18px;border-radius:12px;background:#1d2420;color:#fff;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}.download:hover{background:#2c3530}.status{min-height:22px;margin-top:14px;color:#278554;font-size:12px}.hint{margin-top:18px;color:#9aa39d;font-size:11px}
   </style>
 </head>
 <body>
   <main class="card">
     <div class="mark">◉</div>
     <h1>Creative Space 完整版</h1>
-    <p>正在准备完整单文件 HTML。文件约 11 MB，下载后可直接用浏览器打开。</p>
-    <button id="download" type="button">下载 Creative-Space.html</button>
-    <div class="status" id="status">正在自动下载…</div>
-    <div class="hint">如果浏览器没有自动开始，请点击上方按钮。</div>
+    <p>完整单文件约 11 MB。请点击下方按钮，浏览器会把文件保存到下载目录。</p>
+    <a class="download" href="./downloads/Creative-Space.html?v=686679c" download="Creative-Space.html">下载 Creative-Space.html</a>
+    <div class="status">下载按钮已就绪</div>
+    <div class="hint">手机端如询问打开方式，请选择“下载文件”或“保存到文件”。</div>
   </main>
-  <script>
-    const button=document.getElementById('download');
-    const status=document.getElementById('status');
-    let running=false;
-    async function downloadFile(){
-      if(running)return;
-      running=true;button.disabled=true;status.textContent='正在读取完整文件…';
-      try{
-        const response=await fetch('./downloads/Creative-Space.html?v=686679c',{cache:'no-store'});
-        if(!response.ok)throw new Error('HTTP '+response.status);
-        const blob=await response.blob();
-        const url=URL.createObjectURL(blob);
-        const link=document.createElement('a');
-        link.href=url;link.download='Creative-Space.html';document.body.appendChild(link);link.click();link.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),60000);
-        status.textContent='下载已开始，请查看浏览器下载列表。';
-      }catch(error){
-        status.textContent='自动下载失败，请稍后重试。';
-      }finally{running=false;button.disabled=false}
-    }
-    button.addEventListener('click',downloadFile);
-    window.addEventListener('load',()=>setTimeout(downloadFile,250));
-  </script>
 </body>
 </html>
