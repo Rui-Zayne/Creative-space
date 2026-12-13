@@ -2377,6 +2377,18 @@ function refreshEditorCount(){
  document.querySelectorAll('.editor-goal-top span:last-child').forEach(el=>el.textContent=`${progress}%`);
  document.querySelectorAll('.editor-goal-track i').forEach(el=>el.style.width=`${progress}%`);
  const goalBox=document.querySelector('.editor-goal-box');if(goalBox&&!goalBox.querySelector('.editor-goal-presets')){const presets=document.createElement('div');presets.className='editor-goal-presets';presets.innerHTML=[2000,3000,4000,5000].map(n=>`<button class="${goal===n?'active':''}" onclick="updateEditorGoal(${n})">${n}</button>`).join('');goalBox.appendChild(presets)}
+ if(goalBox){
+  goalBox.classList.toggle('is-complete',progress>=100);
+  let reward=goalBox.querySelector('.editor-goal-reward');
+  if(!reward){reward=document.createElement('div');reward.className='editor-goal-reward';reward.innerHTML='<span class="goal-reward-mark">✦</span><span><b>本章目标达成</b><small>创作星标已点亮，继续写下去吧</small></span>';goalBox.appendChild(reward)}
+  if(progress>=100){
+   const key=editorGoalKey();if(!state.editorGoalRewards)state.editorGoalRewards={};
+   if(!state.editorGoalRewards[key]){state.editorGoalRewards[key]=Date.now();saveCreativeData();celebrateEditorGoal()}
+  }
+ }
+}
+function celebrateEditorGoal(){
+ const layer=document.createElement('div');layer.className='editor-goal-celebration';layer.setAttribute('aria-live','polite');layer.innerHTML='<div class="goal-celebration-badge"><span>✦</span><b>目标达成</b><small>今天的故事又向前了一步</small></div>'+Array.from({length:18},(_,i)=>`<i style="--i:${i};--x:${(i*37)%100}%"></i>`).join('');document.body.appendChild(layer);requestAnimationFrame(()=>layer.classList.add('show'));setTimeout(()=>layer.remove(),2600)
 }
 function editorDocumentCount(st,name){
  const value=state.docContents[`${st?.id||state.activeStoryId}::${name}`]??state.docContents[name]??'';
@@ -2406,13 +2418,12 @@ function immersiveEditorControls(){
   <span class="cmd-spacer"></span><span class="cmd-save"><i></i> 已保存</span>
   <span class="immersive-float-anchor"><button id="immersiveTypoButton" aria-expanded="false" onclick="toggleImmersiveTypography(event)"><span style="font-family:Georgia,serif;font-size:13px">Aa</span><span>排版</span></button>
    <div id="immersiveTypography" class="immersive-popover" hidden onclick="event.stopPropagation()"><div class="immersive-popover-head"><strong>稿纸与排版调试器</strong><button onclick="resetImmersiveTypography()">恢复默认</button></div>
-    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>正文字体</span></div><div class="immersive-popover-grid">${[['sans','无衬线'],['serif','书卷宋体'],['kai','复古楷体']].map(x=>`<button class="${typo.font===x[0]?'active':''}" onclick="setImmersiveTypography('font','${x[0]}')">${x[1]}</button>`).join('')}</div></div>
-    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>字号大小</span><span>${typo.size}px</span></div><input type="range" min="14" max="22" step=".5" value="${typo.size}" oninput="setImmersiveTypography('size',this.value,true)"></div>
-    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>行间距</span><span>${typo.line}</span></div><input type="range" min="1.6" max="2.3" step=".05" value="${typo.line}" oninput="setImmersiveTypography('line',this.value,true)"></div>
-    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>版心宽度</span></div><div class="immersive-popover-grid">${[[600,'紧凑'],[660,'标准'],[720,'宽幅']].map(x=>`<button class="${Number(typo.width)===x[0]?'active':''}" onclick="setImmersiveTypography('width',${x[0]})">${x[1]}</button>`).join('')}</div></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>正文字体</span></div><div class="immersive-popover-grid">${[['sans','无衬线'],['serif','书卷宋体'],['kai','复古楷体']].map(x=>`<button data-typo-font="${x[0]}" class="${typo.font===x[0]?'active':''}" onclick="setImmersiveTypography('font','${x[0]}')">${x[1]}</button>`).join('')}</div></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>字号大小</span><span data-typo-value="size">${typo.size}px</span></div><input type="range" min="14" max="22" step=".5" value="${typo.size}" oninput="setImmersiveTypography('size',this.value,true)"></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>行间距</span><span data-typo-value="line">${typo.line}</span></div><input type="range" min="1.6" max="2.3" step=".05" value="${typo.line}" oninput="setImmersiveTypography('line',this.value,true)"></div>
+    <div class="immersive-popover-section"><div class="immersive-popover-label"><span>版心宽度</span></div><div class="immersive-popover-grid">${[[600,'紧凑'],[660,'标准'],[720,'宽幅']].map(x=>`<button data-typo-width="${x[0]}" class="${Number(typo.width)===x[0]?'active':''}" onclick="setImmersiveTypography('width',${x[0]})">${x[1]}</button>`).join('')}</div></div>
     <div class="immersive-popover-section"><div class="immersive-popover-label"><span>稿纸</span></div><div class="immersive-popover-grid" style="grid-template-columns:repeat(4,1fr)">${[['warm','暖白'],['parchment','米纸'],['sage','青笺'],['night','夜墨']].map(x=>`<button class="paper-swatch ${(state.editorPaper||'warm')===x[0]?'active':''}" data-paper="${x[0]}" onclick="setEditorPaper('${x[0]}')"><i></i><span>${x[1]}</span></button>`).join('')}</div></div>
    </div></span>
-  <button title="专注模式" onclick="toggleImmersiveFocus()">${icon('bookmark',15)}<span>${state.editorFocusMode?'退出专注':'专注'}</span></button>
   <input id="immersiveImageInput" type="file" accept="image/*" hidden onchange="insertImmersiveImage(this)">
  </div>`;
 }
@@ -2425,9 +2436,10 @@ function applyImmersiveTypography(){
 function toggleImmersiveTypography(e){e.stopPropagation();const p=document.getElementById('immersiveTypography'),b=document.getElementById('immersiveTypoButton');if(!p)return;const opening=p.hidden;p.hidden=!p.hidden;if(b)b.setAttribute('aria-expanded',String(opening))}
 function closeImmersiveTypography(){const p=document.getElementById('immersiveTypography'),b=document.getElementById('immersiveTypoButton');if(p)p.hidden=true;if(b)b.setAttribute('aria-expanded','false')}
 function setImmersiveTypography(key,value,live=false){
- if(!state.immersiveTypography)state.immersiveTypography={font:'serif',size:15.5,line:1.9,width:660};state.immersiveTypography[key]=['size','line','width'].includes(key)?Number(value):value;applyImmersiveTypography();if(!live){render();requestAnimationFrame(()=>{const p=document.getElementById('immersiveTypography'),b=document.getElementById('immersiveTypoButton');if(p)p.hidden=false;if(b)b.setAttribute('aria-expanded','true')})}
+ if(!state.immersiveTypography)state.immersiveTypography={font:'serif',size:15.5,line:1.9,width:660};state.immersiveTypography[key]=['size','line','width'].includes(key)?Number(value):value;applyImmersiveTypography();syncImmersiveTypographyControls();clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,280)
 }
-function resetImmersiveTypography(){state.immersiveTypography={font:'serif',size:15.5,line:1.9,width:660};state.editorPaper='warm';applyImmersiveTypography();render();toast('已恢复默认排版')}
+function syncImmersiveTypographyControls(){const t=state.immersiveTypography||{font:'serif',size:15.5,line:1.9,width:660};document.querySelectorAll('[data-typo-value="size"]').forEach(el=>el.textContent=t.size+'px');document.querySelectorAll('[data-typo-value="line"]').forEach(el=>el.textContent=t.line);document.querySelectorAll('[data-typo-width]').forEach(el=>el.classList.toggle('active',Number(el.dataset.typoWidth)===Number(t.width)));document.querySelectorAll('[data-typo-font]').forEach(el=>el.classList.toggle('active',el.dataset.typoFont===t.font))}
+function resetImmersiveTypography(){state.immersiveTypography={font:'serif',size:15.5,line:1.9,width:660};state.editorPaper='warm';applyImmersiveTypography();syncImmersiveTypographyControls();saveCreativeData();toast('已恢复默认排版')}
 function setEditorPaper(paper){state.editorPaper=paper;document.body.setAttribute('data-editor-paper',paper);document.querySelectorAll('.paper-swatch').forEach(btn=>btn.classList.toggle('active',btn.dataset.paper===paper));document.querySelectorAll('[data-tuner-paper]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tunerPaper===paper));clearTimeout(creativeSaveDelay);creativeSaveDelay=setTimeout(saveCreativeData,300)}
 
 const DESIGN_TUNER_KEY='creative-space-editor-tuner-v1';
@@ -2536,14 +2548,13 @@ function editorView(){
  const docs=st?.docs||state.docs;const worldName=st?.world||'未关联宇宙';const liveCount=editorCharacterCount(state.editBody||'');
  return `<div class="immersive-editor-shell"><div class="editor immersive-editor" data-doc-type="${esc(state.docType)}">
  <aside class="editor-left immersive-directory">
-  <div class="immersive-rail-head"><strong>作品与章节目录</strong><button class="immersive-new-chapter" type="button" onclick="addChapterImmediately()"><span>＋</span> 新章</button></div>
+  <div class="immersive-rail-head"><div class="immersive-rail-title"><button class="immersive-back" type="button" aria-label="返回创作空间" title="返回创作空间" onclick="persistEditorDraft();state.editor=false;render()">${icon('arrow-left',16)}</button><strong>作品与章节目录</strong></div><button class="immersive-new-chapter" type="button" onclick="addChapterImmediately()"><span>＋</span> 新章</button></div>
   <div class="immersive-directory-scroll">
    <div class="immersive-group-label"><span>${esc(worldName)}</span><small>所属宇宙</small></div>
    <div class="immersive-work-name"><span>《</span><input class="story-directory-title-input" aria-label="修改作品名称" value="${esc(st?.name||'未命名故事')}" onchange="renameCurrentStory(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}"><span>》</span></div>
    <div class="immersive-chapter-list">${docs.map((d,i)=>`<div class="immersive-chapter-row ${state.selectedDoc===d?'active':''} ${state.editorJustCreated===d?'newly-created':''}"><button type="button" onclick="switchDocByIndex(${i})" title="打开章节"><span>${esc(d)}</span><small>${state.selectedDoc===d?`<span class="csEditorCountMirror">${liveCount}</span>`:editorDocumentCount(st,d)}字</small></button><button class="immersive-chapter-delete" title="删除章节" aria-label="删除 ${esc(d)}" onclick="confirmDeleteChapter(${i})">×</button></div>`).join('')}</div>
    <div class="immersive-subgroup"><div class="immersive-subgroup-title">设定与构思</div><button class="${state.docType==='大纲'?'active':''}" onclick="switchDoc('大纲','大纲')"><span>创作大纲</span><small>结构</small></button>${['人物设定','世界背景','剧情构思'].map(x=>`<button class="${state.docType===x?'active':''}" onclick="switchDoc('${x}','${x}')"><span>${x}</span><small>文档</small></button>`).join('')}</div>
   </div>
-  <button class="immersive-exit" type="button" onclick="persistEditorDraft();state.editor=false;render()">← 返回创作空间</button>
  </aside>
  <section class="editor-center immersive-canvas">
   <div class="immersive-paper">
@@ -4568,6 +4579,7 @@ function csClearVisibleWorkspace(){
  csCloudSession=null;csCloudUserId='';csDemoAccountId=null;csDemoPhone='';csCloudRevision=0;csCloudRowExists=false;
 }
 async function csCloudBoot(){
+ if(csPortableHasPayload()){csPortableBoot();return}
  document.body.classList.add('cs-auth-locked');csAuthRender('正在连接真实账户服务…');
  if(!window.supabase?.createClient){csAuthRender('Supabase 客户端载入失败，请检查网络后刷新页面。');return}
  csCloudClient=window.supabase.createClient(CS_CLOUD_URL,CS_CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'creative-space-auth-v1'}});
@@ -4655,6 +4667,7 @@ async function csResolveUserAsset(hash){
  const local=await csIdbGet('assets',csCloudUserId+':'+hash);
  let blob=local?.blob||null,record=local;
  if(!blob){
+  if(csPortableMode)throw new Error('便携文件中缺少这张原图，请从仍保存原图的设备重新导出便携版');
   const {data:meta,error:metaError}=await csCloudClient.from('assets').select('storage_path,original_name,mime_type,byte_size').eq('user_id',csCloudUserId).eq('content_hash',hash).single();
   if(metaError)throw metaError;
   const {data,error}=await csCloudClient.storage.from(CS_CLOUD_BUCKET).download(meta.storage_path);
@@ -4704,34 +4717,228 @@ async function csMigrateLegacyAssets(data){
  await csFlushPendingAssets();return csReplaceLegacyRefs(data,map);
 }
 
+/* V79 portable offline workspace.
+   The exported HTML contains only AES-GCM ciphertext. The account password is
+   never written to the file and Supabase access/refresh tokens are excluded. */
+const CS_PORTABLE_FORMAT='creative-space-portable-v1';
+const CS_PORTABLE_ITERATIONS=310000;
+let csPortableMode=false,csPortablePayload=null,csPortableActiveKey=null,csPortablePlain=null;
+function csPortablePayloadNode(){return document.getElementById('csPortablePayload')}
+function csPortableReadPayload(){
+ const node=csPortablePayloadNode();if(!node)return null;
+ try{const value=JSON.parse(node.textContent||'null');return value?.format===CS_PORTABLE_FORMAT?value:null}catch(error){console.warn('Portable payload ignored',error);return null}
+}
+function csPortableHasPayload(){return !!csPortableReadPayload()}
+function csBytesToBase64(value){
+ const bytes=value instanceof Uint8Array?value:new Uint8Array(value);let result='';
+ for(let i=0;i<bytes.length;i+=0x8000)result+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(result);
+}
+function csBase64ToBytes(value){const text=atob(String(value||'')),bytes=new Uint8Array(text.length);for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);return bytes}
+async function csPortableDeriveKey(password,salt,iterations=CS_PORTABLE_ITERATIONS){
+ if(!crypto?.subtle)throw new Error('当前浏览器不支持本机加密，请使用新版 Chrome、Edge 或 Safari');
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function csPortableEncrypt(value,key){
+ const iv=crypto.getRandomValues(new Uint8Array(12)),plain=new TextEncoder().encode(JSON.stringify(value));
+ const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+ return {iv:csBytesToBase64(iv),ciphertext:csBytesToBase64(encrypted)};
+}
+async function csPortableDecrypt(payload,key){
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:csBase64ToBytes(payload.iv)},key,csBase64ToBytes(payload.ciphertext));
+ return JSON.parse(new TextDecoder().decode(plain));
+}
+function csPortableAuthRender(message=''){
+ document.body.classList.add('cs-auth-locked');
+ let root=document.getElementById('csAuthRoot');if(!root){root=document.createElement('div');root.id='csAuthRoot';root.className='cs-auth-cover';document.body.appendChild(root)}
+ const hint=csPortablePayload?.accountHint||'当前账户';
+ root.innerHTML=`<section class="cs-auth-panel" role="dialog" aria-label="便携离线账户登录" aria-modal="true">
+  <div class="cs-auth-brand">◉ <span>CREATIVE SPACE<small>PORTABLE OFFLINE WORKSPACE</small></span></div>
+  <div class="cs-auth-step">便携离线账户 <span>数据已加密内嵌</span></div>
+  <h1>离线解锁</h1>
+  <p>使用导出此文件时的账户名和密码。无需联网，不会把密码发送到任何服务器。</p>
+  <label for="csPortableAccount">账户名（手机号格式）</label>
+  <div class="cs-auth-phone"><span>+86</span><input id="csPortableAccount" type="tel" inputmode="numeric" maxlength="11" autocomplete="username" placeholder="${esc(hint)}"></div>
+  <label for="csPortablePassword" style="margin-top:15px">密码</label>
+  <input id="csPortablePassword" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="请输入密码">
+  <button id="csPortableSubmit" class="cs-auth-main" type="button" onclick="csPortableLogin()">离线登录 →</button>
+  <div class="cs-auth-error" id="csCloudAuthError" role="alert">${esc(message)}</div>
+  <div class="cs-auth-foot">工作区、章节、世界档案与原图均保存在此 HTML 的加密数据包中。<br>离线修改自动保存到当前文件地址的本机缓存；交给新聊天前请再次导出便携 HTML。</div>
+ </section>`;
+ root.querySelectorAll('input').forEach(el=>el.addEventListener('keydown',event=>{if(event.key==='Enter')csPortableLogin()}));
+ root.querySelector('input')?.focus();
+}
+async function csPortableRestoreAssets(plain){
+ const records=Array.isArray(plain.assets)?plain.assets:[];
+ for(let i=0;i<records.length;i++){
+  const asset=records[i];
+  if(!asset?.hash||!asset?.data)continue;
+  csAuthSetError(`正在恢复原图 ${i+1} / ${records.length}…`);
+  const blob=new Blob([csBase64ToBytes(asset.data)],{type:asset.type||'application/octet-stream'});
+  if(await csSha256(blob)!==asset.hash)throw new Error('原图完整性校验失败');
+  await csIdbPut('assets',{key:plain.uid+':'+asset.hash,uid:plain.uid,hash:asset.hash,blob,name:asset.name||'原图',type:asset.type||blob.type,size:blob.size,uploaded:false,storagePath:''});
+ }
+}
+async function csPortableActivate(plain,key){
+ if(!plain?.uid||!plain?.account||!plain?.snapshot?.data)throw new Error('便携数据包不完整');
+ csPortableMode=true;csPortableActiveKey=key;csPortablePlain=plain;
+ csCloudUserId=plain.uid;csDemoAccountId=plain.uid;csDemoPhone=plain.account;csCloudRevision=Number(plain.revision)||0;csCloudRowExists=false;
+ csCloudSession={user:{id:plain.uid,email:csAccountEmail(plain.account)}};
+ await csPortableRestoreAssets(plain);
+ const cache=await csIdbGet('workspaces',plain.uid),embeddedTime=Date.parse(plain.exportedAt||csPortablePayload.createdAt||0),cacheTime=Date.parse(cache?.updatedAt||0);
+ const data=cache?.snapshot?.data&&cacheTime>embeddedTime?cache.snapshot.data:plain.snapshot.data;
+ csApplyWorkspaceData(data);
+ if(!(cache?.snapshot?.data&&cacheTime>embeddedTime))await csIdbPut('workspaces',csCloudCacheEntry(data,{dirty:true,baseRevision:csCloudRevision,revision:csCloudRevision}));
+ await csFinishActivation();csCloudSetStatus('便携离线版 · 已保存到本机');
+}
+async function csPortableLogin(){
+ if(csAuthBusy)return;
+ const account=csPhoneDigits(document.getElementById('csPortableAccount')?.value),password=document.getElementById('csPortablePassword')?.value||'';
+ if(!/^1\d{10}$/.test(account)){csAuthSetError('请输入正确的 11 位账户名');return}
+ if(password.length<8){csAuthSetError('密码至少需要 8 位');return}
+ csAuthBusy=true;const button=document.getElementById('csPortableSubmit');if(button){button.disabled=true;button.textContent='正在解锁…'}
+ try{
+  const salt=csBase64ToBytes(csPortablePayload.salt),key=await csPortableDeriveKey(password,salt,Number(csPortablePayload.iterations)||CS_PORTABLE_ITERATIONS);
+  const plain=await csPortableDecrypt(csPortablePayload,key);
+  if(csPhoneDigits(plain.account)!==account)throw new Error('账户或密码不正确');
+  await csPortableActivate(plain,key);
+ }catch(error){console.warn('Portable unlock failed',error);csAuthSetError('账户或密码不正确，无法解锁便携数据')}
+ finally{csAuthBusy=false;if(button){button.disabled=false;button.textContent='离线登录 →'}}
+}
+function csPortableBoot(){
+ csPortablePayload=csPortableReadPayload();csPortableMode=true;csCloudStatus='等待离线登录';
+ document.body.classList.add('cs-auth-locked');csPortableAuthRender();
+}
+function csPortableCollectHashes(value,out=new Set()){
+ if(typeof value==='string'&&value.startsWith(CS_CLOUD_ASSET_PREFIX))out.add(value.slice(CS_CLOUD_ASSET_PREFIX.length));
+ else if(Array.isArray(value))value.forEach(item=>csPortableCollectHashes(item,out));
+ else if(value&&typeof value==='object')Object.values(value).forEach(item=>csPortableCollectHashes(item,out));
+ return out;
+}
+async function csPortableAssetRecord(hash){
+ let record=await csIdbGet('assets',csCloudUserId+':'+hash);
+ if(!record?.blob){
+  if(csPortableMode)throw new Error('便携数据缺少原图 '+hash.slice(0,10));
+  await csResolveUserAsset(hash);record=await csIdbGet('assets',csCloudUserId+':'+hash);
+ }
+ if(!record?.blob)throw new Error('无法读取原图 '+hash.slice(0,10));
+ if(await csSha256(record.blob)!==hash)throw new Error('原图 SHA-256 校验失败');
+ return record;
+}
+async function csPortablePackageAssets(snapshot,progress){
+ const hashes=[...csPortableCollectHashes(snapshot.data)],assets=[];
+ for(let i=0;i<hashes.length;i++){
+  progress?.(`正在打包原图 ${i+1} / ${hashes.length}…`);
+  const record=await csPortableAssetRecord(hashes[i]);
+  assets.push({hash:record.hash,name:record.name||'原图',type:record.type||record.blob.type||'application/octet-stream',size:record.blob.size,data:csBytesToBase64(await record.blob.arrayBuffer())});
+ }
+ return assets;
+}
+function csPortableCleanTemplate(source){
+ return source.replace(/<script\s+id=["']csPortablePayload["'][^>]*>[\s\S]*?<\/script>/i,'');
+}
+async function csPortableTemplate(){
+ if(!csPortableMode){
+  const response=await fetch('./downloads/Creative-Space.html?v=portable-v1',{cache:'no-store'});
+  if(!response.ok)throw new Error('便携版模板读取失败，请刷新页面后重试');
+  return csPortableCleanTemplate(await response.text());
+ }
+ const clone=document.documentElement.cloneNode(true);
+ clone.querySelector('#csPortablePayload')?.remove();
+ clone.querySelectorAll('#csAuthRoot,#csSettingsOverlay,#csDataOverlay,#csDesignTunerRoot').forEach(node=>node.remove());
+ const modalBack=clone.querySelector('#modalback');
+ if(modalBack){modalBack.classList.remove('show');const modal=modalBack.querySelector('#modal');if(modal)modal.innerHTML=''}
+ const toastNode=clone.querySelector('#toast');if(toastNode){toastNode.classList.remove('show');toastNode.textContent=''}
+ const mainNode=clone.querySelector('#main');if(mainNode)mainNode.innerHTML='';
+ clone.body.className='cs-auth-locked';
+ return '<!doctype html>\n'+clone.outerHTML;
+}
+function csPortableInjectPayload(source,payload){
+ const safe=JSON.stringify(payload).replace(/</g,'\\u003c');
+ const node='<script id="csPortablePayload" type="application/json">'+safe+'</scr'+'ipt>';
+ const clean=csPortableCleanTemplate(source);
+ const anchor='<script id="v78-cloud">';
+ if(clean.includes(anchor))return clean.replace(anchor,node+'\n'+anchor);
+ if(!/<\/body>/i.test(clean))throw new Error('HTML 模板不完整');
+ return clean.replace(/<\/body>/i,node+'\n</body>');
+}
+function csPortableDownloadHtml(html){
+ const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='Creative-Space-便携离线版-'+new Date().toISOString().slice(0,10)+'.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function csPortableProgress(message){const el=document.getElementById('csPortableExportStatus');if(el)el.textContent=message;else toast(message)}
+function csPortableOpenExport(){
+ if(csPortableMode){csPortableExport(null);return}
+ const account=csSessionAccountName(csCloudSession?.user);
+ openModal('导出便携离线版',`<div class="cs-portable-export"><p>系统会先用真实账户验证一次密码，再将当前工作区和原图加密写入独立 HTML。文件中不包含云端令牌或明文密码。</p><label>账户名</label><div class="cs-portable-account">+86 ${esc(account)}</div><label for="csPortableExportPassword">当前密码</label><input id="csPortableExportPassword" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="用于加密便携文件"><button id="csPortableExportButton" class="btn primary" onclick="csPortableExport(document.getElementById('csPortableExportPassword').value)">验证并导出</button><div id="csPortableExportStatus" class="cs-data-status">尚未开始</div></div>`);
+ document.getElementById('csPortableExportPassword')?.focus();
+}
+async function csPortableExport(password){
+ if(csAuthBusy)return;csAuthBusy=true;
+ const button=document.getElementById('csPortableExportButton');if(button)button.disabled=true;
+ try{
+  if(!csCloudUserId)throw new Error('请先登录账户');
+  if(state.editor)saveCreativeData();
+  let key=csPortableActiveKey,salt=csPortablePayload?csBase64ToBytes(csPortablePayload.salt):crypto.getRandomValues(new Uint8Array(16));
+  const account=csPortableMode?csPortablePlain.account:csSessionAccountName(csCloudSession?.user);
+  if(!csPortableMode){
+   if(String(password||'').length<8)throw new Error('请输入当前密码');
+   csPortableProgress('正在验证真实账户…');
+   const result=await csCloudClient.auth.signInWithPassword({email:csAccountEmail(account),password});
+   if(result.error||result.data?.user?.id!==csCloudUserId)throw new Error('账户或密码不正确');
+   key=await csPortableDeriveKey(password,salt,CS_PORTABLE_ITERATIONS);
+   await csFlushCloud(true);
+  }
+  if(!key)throw new Error('离线密钥不可用，请重新打开便携文件并登录');
+  csPortableProgress('正在整理完整工作区…');
+  const snapshot=csCloudSnapshot(csWorkspaceData()),assets=await csPortablePackageAssets(snapshot,csPortableProgress);
+  const plain={format:CS_PORTABLE_FORMAT,uid:csPortableMode?csPortablePlain.uid:csCloudUserId,account,revision:csCloudRevision,exportedAt:new Date().toISOString(),snapshot,assets};
+  csPortableProgress('正在加密数据…');
+  const encrypted=await csPortableEncrypt(plain,key);
+  const payload={format:CS_PORTABLE_FORMAT,version:1,createdAt:plain.exportedAt,accountHint:csMaskedPhone(account),iterations:CS_PORTABLE_ITERATIONS,salt:csBytesToBase64(salt),iv:encrypted.iv,ciphertext:encrypted.ciphertext};
+  csPortableProgress('正在生成独立 HTML…');
+  const html=csPortableInjectPayload(await csPortableTemplate(),payload);csPortableDownloadHtml(html);
+  csPortableProgress('便携离线版已生成。请保存此文件；交给新聊天时直接上传它。');toast('便携离线 HTML 已导出');
+ }catch(error){console.error(error);csPortableProgress('导出失败：'+csAuthErrorText(error))}
+ finally{csAuthBusy=false;if(button)button.disabled=false}
+}
+
 const csCloudOldSettingsContent=csSettingsContent;
 csSettingsContent=function(){
  if(csSettingsTab==='personal'){
   const profile=csProfile();
   return `<div class="cs-settings-card">
-   <div class="cs-settings-profile"><div class="cs-settings-avatar">创</div><div><b>${esc(profile.name)}</b><small>${esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))} · UID 独立空间</small></div></div>
+   <div class="cs-settings-profile"><div class="cs-settings-avatar">创</div><div><b>${esc(profile.name)}</b><small>${esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))} · ${csPortableMode?'便携离线空间':'UID 独立空间'}</small></div></div>
    <div class="cs-settings-row"><div><b>空间显示名称</b><small>仅修改当前账户的显示名称。</small></div><button class="cs-settings-btn" onclick="csEditProfile()">修改</button></div>
-   <div class="cs-settings-row"><div><b>账户认证</b><small>手机号映射为内部账户标识，使用 Supabase Email/Password；不启用 Phone Auth。</small></div><span class="cs-settings-disabled">已登录</span></div>
-   <div class="cs-settings-row"><div><b>同步状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div><button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button></div>
-   <div class="cs-settings-row"><div><b>密码重置</b><small>试用阶段仅由管理员核实身份后处理，不提供自助重置。</small></div><span class="cs-settings-disabled">管理员处理</span></div>
+   <div class="cs-settings-row"><div><b>账户认证</b><small>${csPortableMode?'已使用导出时的账户密码在本机解密；密码和云端令牌未写入文件。':'手机号映射为内部账户标识，使用 Supabase Email/Password；不启用 Phone Auth。'}</small></div><span class="cs-settings-disabled">${csPortableMode?'离线已解锁':'已登录'}</span></div>
+   <div class="cs-settings-row"><div><b>同步状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div>${csPortableMode?'<span class="cs-settings-disabled">仅本机</span>':'<button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button>'}</div>
+   <div class="cs-settings-row"><div><b>${csPortableMode?'继续迁移':'密码重置'}</b><small>${csPortableMode?'交给新聊天或换设备前，请从“数据与备份”再次导出便携 HTML。':'试用阶段仅由管理员核实身份后处理，不提供自助重置。'}</small></div><span class="cs-settings-disabled">${csPortableMode?'需重新导出':'管理员处理'}</span></div>
    <div class="cs-settings-actions"><button class="cs-settings-btn" onclick="csOpenDeviceInfo()">登录与设备</button><button class="cs-settings-btn" onclick="csDemoLogout()">退出登录</button></div>
   </div>`;
  }
- const html=csCloudOldSettingsContent();
+ let html=csCloudOldSettingsContent();
  if(csSettingsTab!=='backup')return html;
- return html+`<div class="cs-settings-card" style="margin-top:14px"><b class="cs-settings-title">云端同步</b><p class="cs-settings-hint">工作区 JSON 与原图分别保存到受 RLS 保护的数据库和私有存储；离线修改先写入当前 UID 的 IndexedDB，联网后自动同步。</p><div class="cs-settings-row"><div><b>当前状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div><button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button></div></div>`;
+ if(csPortableMode)html=html
+  .replace('创作内容自动保存在当前浏览器的预览空间；每隔一段时间建立最多 8 份历史快照。本地存储不会随 HTML 文件一起传递。','创作内容自动保存在当前账户 UID 对应的本机空间；每隔一段时间建立最多 8 份历史快照。交给新聊天或换设备前，请再次导出便携 HTML。')
+  .replace('当前预览模式不启用登录、账户保护或云端同步。如果通过不同的 file:// 地址打开新 HTML，本地自动保存可能不共享。为避免丢失，更新前导出 JSON，更新后导入；或将原型始终部署到同一站点地址。','当前为便携离线模式：账户内容已加密，密码仅用于本机解锁，不连接云端。不同文件地址的本地缓存可能不共享，请用下方按钮把最新修改重新写入新的便携 HTML。');
+ const portable=`<div class="cs-settings-card cs-portable-card" style="margin-top:14px"><b class="cs-settings-title">便携离线 HTML</b><p class="cs-settings-hint">把当前账户的作品、章节、世界档案、设置与原图加密写入一个完整 HTML。新聊天、另一台设备或断网环境中，输入同一账户名和导出时的密码即可继续。</p><div class="cs-settings-row"><div><b>${csPortableMode?'导出最新进度':'建立完整离线副本'}</b><small>${csPortableMode?'当前离线修改会写入新的便携文件。':'导出前会再次验证真实账户密码；不保存明文密码或 Supabase 会话令牌。'}</small></div><button class="cs-settings-btn primary" onclick="csPortableOpenExport()">导出便携 HTML</button></div></div>`;
+ if(csPortableMode)return html+portable;
+ return html+portable+`<div class="cs-settings-card" style="margin-top:14px"><b class="cs-settings-title">云端同步</b><p class="cs-settings-hint">工作区 JSON 与原图分别保存到受 RLS 保护的数据库和私有存储；离线修改先写入当前 UID 的 IndexedDB，联网后自动同步。</p><div class="cs-settings-row"><div><b>当前状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div><button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button></div></div>`;
 };
 csOpenDeviceInfo=function(){
- openModal('登录与设备',`<div class="cs-settings-card"><b>当前浏览器</b><p class="cs-settings-hint">${esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))}</p><p class="cs-settings-hint">本机缓存按 Supabase UID 隔离；退出后不会向其他账户载入此账户缓存。</p><button class="cs-settings-btn" onclick="closeModal();csDemoLogout()">退出当前会话</button></div>`);
+ openModal('登录与设备',`<div class="cs-settings-card"><b>${csPortableMode?'便携离线文件':'当前浏览器'}</b><p class="cs-settings-hint">${esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))}</p><p class="cs-settings-hint">${csPortableMode?'内容由 HTML 内的加密数据包载入，本机缓存仍按原 Supabase UID 隔离。此模式不会连接云端。':'本机缓存按 Supabase UID 隔离；退出后不会向其他账户载入此账户缓存。'}</p><button class="cs-settings-btn" onclick="closeModal();csDemoLogout()">退出当前会话</button></div>`);
 };
 csDemoLogout=async function(){
  if(!window.confirm('确认退出当前账户？未同步的修改会保留在这个 UID 的本地缓存中。'))return;
- clearTimeout(csCloudSaveDelay);await csFlushCloud(true);await csCloudClient.auth.signOut();
+ clearTimeout(csCloudSaveDelay);
+ if(csPortableMode){saveCreativeData();csClearVisibleWorkspace();csPortableMode=true;csPortableActiveKey=null;csPortablePlain=null;closeWorkspaceSettings();closeModal();csPortableBoot();return}
+ await csFlushCloud(true);await csCloudClient.auth.signOut({scope:'local'});
  csClearVisibleWorkspace();closeWorkspaceSettings();closeModal();csAuthMode='login';csAuthRender();
 };
 
-window.addEventListener('online',()=>{csCloudSetStatus('网络已恢复，正在同步…');csFlushCloud(true)});
-window.addEventListener('offline',()=>csCloudSetStatus('离线保存'));
+window.addEventListener('online',()=>{if(csPortableMode){csCloudSetStatus('便携离线版 · 已保存到本机');return}csCloudSetStatus('网络已恢复，正在同步…');csFlushCloud(true)});
+window.addEventListener('offline',()=>csCloudSetStatus(csPortableMode?'便携离线版 · 已保存到本机':'离线保存'));
 window.addEventListener('pagehide',()=>{if(csCloudUserId)saveCreativeData()});
 csCloudBoot();
 
@@ -5439,6 +5646,65 @@ body.cs-editor-immersive .immersive-canvas{transition-duration:calc(var(--tune-p
 .cs-tuner{position:fixed;right:22px;top:18px;z-index:2147482499;width:356px;max-height:calc(100dvh - 92px);border:1px solid #dfe5e0;border-radius:18px;background:#fbfcfb;color:#202522;box-shadow:0 24px 70px #15251c35;overflow:hidden;transform-origin:top right;animation:immersivePop .16s cubic-bezier(.16,1,.3,1) both}.cs-tuner[hidden]{display:none}.cs-tuner-head{display:flex;align-items:center;justify-content:space-between;padding:14px 15px;border-bottom:1px solid #e5e9e6;cursor:grab;touch-action:none}.cs-tuner-head:active{cursor:grabbing}.cs-tuner-title{display:flex;align-items:center;gap:8px}.cs-tuner-title b{font-size:14px}.cs-tuner-title span{font-size:9px;color:#23804f;background:#e8f5ec;padding:3px 6px;border-radius:99px}.cs-tuner-actions{display:flex;gap:4px}.cs-tuner-actions button{width:28px;height:28px;border-radius:8px;color:#7b837e}.cs-tuner-actions button:hover{background:#eef1ef;color:#202522}
 .cs-tuner-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px;border-bottom:1px solid #e5e9e6;background:#f5f7f5}.cs-tuner-tabs button{padding:7px 3px;border-radius:7px;color:#78817b;font-size:10px}.cs-tuner-tabs button.active{background:#fff;color:#202522;font-weight:700;box-shadow:0 1px 4px #0000000c}.cs-tuner-body{max-height:calc(100dvh - 210px);overflow:auto;padding:8px 15px 16px}.cs-tuner-section{display:none}.cs-tuner-section.active{display:block}.cs-tuner-field{padding:11px 0;border-bottom:1px solid #edf0ee}.cs-tuner-field:last-child{border:0}.cs-tuner-field label{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#606963;font-size:11px}.cs-tuner-field output{color:#202522;font-variant-numeric:tabular-nums;font-weight:700}.cs-tuner-field input[type=range]{width:100%;accent-color:#278b59}.cs-tuner-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.cs-tuner-options.four{grid-template-columns:repeat(4,1fr)}.cs-tuner-options button{min-height:34px;padding:6px;border-radius:8px;background:#eef1ef;color:#646d67;font-size:10px}.cs-tuner-options button.active{background:#202522;color:#fff}.cs-tuner-hint{margin:10px 0 0;color:#929a95;font-size:9px;line-height:1.5}.cs-tuner-foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:10px 15px;border-top:1px solid #e5e9e6;background:#f8f9f8}.cs-tuner-foot button{padding:8px;border:1px solid #dfe5e0;border-radius:8px;background:#fff;font-size:10px}.cs-tuner-foot button:hover{border-color:#aab9af}.editor-goal-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:9px}.editor-goal-presets button{padding:5px 3px;border-radius:7px;background:var(--soft);color:var(--muted);font-size:9px}.editor-goal-presets button.active{background:var(--text);color:var(--panel)}
 @media(max-width:720px){.cs-tuner{left:10px!important;right:10px!important;top:auto!important;bottom:82px;width:auto;max-height:70dvh}.cs-tuner-body{max-height:calc(70dvh - 130px)}.cs-tuner-orb{right:14px;bottom:14px}}
+</style>
+
+<style id="editor-screenshot-fixes">
+body.cs-editor-immersive .immersive-paper{width:min(100%,var(--immersive-editor-width,660px))!important}
+body.cs-editor-immersive .immersive-writing-area>.rich-editor{font-family:var(--immersive-editor-font,Georgia,"Songti SC",serif)!important;font-size:var(--immersive-editor-size,15.5px)!important;line-height:var(--immersive-editor-line,1.9)!important}
+body.cs-editor-immersive .immersive-rail-title{display:flex;align-items:center;gap:8px;min-width:0}
+body.cs-editor-immersive .immersive-rail-title strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cs-editor-immersive .immersive-back{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--text);transition:background .15s ease,border-color .15s ease,transform .15s ease}
+body.cs-editor-immersive .immersive-back:hover{background:var(--soft);border-color:#cfd6d1;transform:translateX(-1px)}
+body.cs-editor-immersive .immersive-back:focus-visible{outline:2px solid color-mix(in srgb,var(--greenText) 42%,transparent);outline-offset:2px}
+body.cs-editor-immersive .immersive-popover-grid button,body.cs-editor-immersive .immersive-popover input[type=range]{touch-action:manipulation}
+body.cs-editor-immersive .immersive-popover-grid button.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--greenText) 45%,transparent)}
+
+body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.context-assistant{padding:18px 16px 0!important;background:#f7f8f7!important;border-left:1px solid var(--line)!important}
+body.cs-editor-immersive .original-reference-assistant .panel-heading{min-height:46px;margin:0;padding:0 0 14px;border-bottom:1px solid var(--line)}
+body.cs-editor-immersive .original-reference-assistant .panel-heading strong{font-size:13px;letter-spacing:.01em}
+body.cs-editor-immersive .original-reference-assistant .panel-toggle{background:transparent}
+body.cs-editor-immersive .original-reference-assistant .panel-toggle:hover{background:var(--soft)}
+body.cs-editor-immersive .original-reference-assistant>.editor-goal-box{margin:0;padding:17px 0 18px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+body.cs-editor-immersive .editor-goal-top{margin-bottom:10px}
+body.cs-editor-immersive .editor-goal-values b{font-size:14px}
+body.cs-editor-immersive .editor-goal-values input{width:64px;background:#fff;border-color:#dfe4e0}
+body.cs-editor-immersive .editor-goal-presets{gap:5px;margin-top:10px}
+body.cs-editor-immersive .editor-goal-presets button{height:28px;border:1px solid transparent;background:#ecefed;color:#7d8580;font-size:10px;transition:.14s ease}
+body.cs-editor-immersive .editor-goal-presets button:hover{border-color:#cfd6d1;color:var(--text)}
+body.cs-editor-immersive .editor-goal-presets button.active{background:var(--text);color:var(--panel)}
+body.cs-editor-immersive .original-reference-assistant>.editor-goal-box+ b,body.cs-editor-immersive .original-reference-assistant>.divider+ b{display:block;padding:18px 0 0;font-size:12px;letter-spacing:.08em}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box{margin:0;padding:13px 0 17px;border:0;border-radius:0;background:transparent}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box>div{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed #e0e4e1}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box small{font-size:10px}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box b{margin:0;font-size:12px;text-align:right}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box p{margin:12px 0 10px;line-height:1.65}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box .row{gap:6px}
+body.cs-editor-immersive .original-reference-assistant>.ownership-box .btn{background:#fff}
+body.cs-editor-immersive .original-reference-assistant>.divider{margin:0;border-top:1px solid var(--line)}
+body.cs-editor-immersive .original-reference-assistant>.reference-tabs{gap:0;margin:12px 0 8px;padding:3px;border-radius:9px;background:#ecefed}
+body.cs-editor-immersive .original-reference-assistant>.reference-tabs button{padding:7px 2px;border-radius:7px;font-size:10px}
+body.cs-editor-immersive .original-reference-assistant>.reference-list{padding-right:2px}
+body.cs-editor-immersive .original-reference-assistant .reference-row{padding:10px 2px}
+body.cs-editor-immersive .original-reference-assistant>.btn:last-child{margin-top:10px!important;background:#fff}
+
+.editor-goal-reward{display:none;align-items:center;gap:9px;margin-top:12px;padding:9px 10px;border:1px solid #ddc98f;border-radius:9px;background:linear-gradient(105deg,#fffdf7,#f8f1dc);color:#6e5820}
+.editor-goal-reward .goal-reward-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#c79c31;color:#fff;font-size:14px;box-shadow:0 4px 12px #a57b1730}
+.editor-goal-reward span:last-child{display:flex;min-width:0;flex-direction:column;gap:2px}.editor-goal-reward b{font-size:11px}.editor-goal-reward small{color:#8c7740;font-size:9px;line-height:1.35}
+.editor-goal-box.is-complete .editor-goal-reward{display:flex;animation:goalRewardIn .5s cubic-bezier(.16,1,.3,1) both}
+.editor-goal-box.is-complete .editor-goal-track i{background:#c79c31}
+.editor-goal-celebration{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s ease}.editor-goal-celebration.show{opacity:1}
+.goal-celebration-badge{position:absolute;left:50%;top:17%;display:flex;min-width:220px;flex-direction:column;align-items:center;gap:3px;padding:18px 24px;border:1px solid #dcc98c;border-radius:16px;background:#fffdf8eF;color:#5d4a1d;box-shadow:0 20px 60px #4e421a24;backdrop-filter:blur(12px);transform:translate(-50%,-14px);animation:goalBadgeIn .65s cubic-bezier(.16,1,.3,1) forwards}.goal-celebration-badge span{font-size:22px;color:#c79c31}.goal-celebration-badge b{font-size:15px}.goal-celebration-badge small{color:#8b7849;font-size:10px}
+.editor-goal-celebration>i{position:absolute;left:var(--x);top:-18px;width:6px;height:12px;border-radius:3px;background:hsl(calc(36 + var(--i)*3) 56% calc(48% + (var(--i) % 3)*9%));animation:goalParticle 1.75s cubic-bezier(.2,.65,.35,1) calc(var(--i)*35ms) forwards}
+@keyframes goalRewardIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}@keyframes goalBadgeIn{to{transform:translate(-50%,0)}}@keyframes goalParticle{to{transform:translate(calc((var(--i) - 9)*7px),105vh) rotate(520deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.editor-goal-celebration>i{display:none}.goal-celebration-badge,.editor-goal-reward{animation:none!important}}
+@media(max-width:1120px){body.cs-editor-immersive .app .layout .main .editor.immersive-editor>.context-assistant{padding-inline:13px!important}}
+</style>
+
+<style id="v79-portable-offline">
+.cs-portable-card{border-color:#d9e7dc!important;background:linear-gradient(145deg,#fff,#f5faf6)!important}
+.cs-portable-card .cs-settings-title::before{content:'◆';margin-right:8px;color:#2a8052;font-size:10px}
+.cs-portable-export{display:grid;gap:10px}.cs-portable-export>p{margin:0 0 6px;color:var(--muted);font-size:12px;line-height:1.75}.cs-portable-export>label{font-size:11px;font-weight:700;color:#536159}.cs-portable-export>input{height:44px;border:1px solid var(--line);border-radius:10px;background:#fff}.cs-portable-account{height:44px;display:flex;align-items:center;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:#5b665f;font-size:13px}.cs-portable-export>.btn{margin-top:7px;min-height:44px}.cs-portable-export .cs-data-status{min-height:22px;margin-top:2px;color:#557862;font-size:11px;line-height:1.55}
+body.cs-auth-locked #csPortableSubmit:disabled{opacity:.65;cursor:wait}
 </style>
 
 <link rel="stylesheet" href="assets/world-v80.css?v=20261211b">
