@@ -4579,6 +4579,7 @@ function csClearVisibleWorkspace(){
  csCloudSession=null;csCloudUserId='';csDemoAccountId=null;csDemoPhone='';csCloudRevision=0;csCloudRowExists=false;
 }
 async function csCloudBoot(){
+ if(csConversationHasPayload()){csConversationBoot();return}
  if(csPortableHasPayload()){csPortableBoot();return}
  document.body.classList.add('cs-auth-locked');csAuthRender('正在连接真实账户服务…');
  if(!window.supabase?.createClient){csAuthRender('Supabase 客户端载入失败，请检查网络后刷新页面。');return}
@@ -4597,8 +4598,8 @@ saveCreativeData=function(){
   if(state.editor){const el=document.getElementById('editBody');if(el)state.editBody=el.isContentEditable?el.innerHTML:el.value;if(state.standaloneDocument)standaloneSaveCurrent();else persistEditorDraft()}
   const data=csWorkspaceData(),entry=csCloudCacheEntry(data,{dirty:true,baseRevision:csCloudRevision,revision:csCloudRevision});
   csIdbPut('workspaces',entry).catch(error=>console.warn('UID cache save failed',error));
-  csScheduleCloudSync();csScheduleLinkedWrite();csRecordHistory();
-  csCloudSetStatus(navigator.onLine?'等待同步':'离线保存');
+  if(!csPortableMode&&!csConversationMode)csScheduleCloudSync();csScheduleLinkedWrite();csRecordHistory();
+  csCloudSetStatus(csConversationMode?'对话修改副本 · 已保存到本机':csPortableMode?'便携离线版 · 已保存到本机':navigator.onLine?'等待同步':'离线保存');
  }catch(error){console.warn('Creative Space save failed',error);csCloudSetStatus('本地保存失败')}
 };
 function csScheduleCloudSync(){
@@ -4646,7 +4647,7 @@ async function csStoreUserAsset(blob,name='原图'){
  const hash=await csSha256(blob),key=csCloudUserId+':'+hash;
  const existing=await csIdbGet('assets',key);
  if(!existing)await csIdbPut('assets',{key,uid:csCloudUserId,hash,blob,name:name||'原图',type:blob.type||'application/octet-stream',size:blob.size,uploaded:false,storagePath:''});
- csScheduleCloudSync();return CS_CLOUD_ASSET_PREFIX+hash;
+ if(!csPortableMode&&!csConversationMode)csScheduleCloudSync();return CS_CLOUD_ASSET_PREFIX+hash;
 }
 async function csUploadAsset(record){
  const path=csCloudUserId+'/'+record.hash+'/source';
@@ -4667,7 +4668,7 @@ async function csResolveUserAsset(hash){
  const local=await csIdbGet('assets',csCloudUserId+':'+hash);
  let blob=local?.blob||null,record=local;
  if(!blob){
-  if(csPortableMode)throw new Error('便携文件中缺少这张原图，请从仍保存原图的设备重新导出便携版');
+  if(csPortableMode||csConversationMode)throw new Error('当前 HTML 中缺少这张原图，请从仍保存原图的版本重新导出');
   const {data:meta,error:metaError}=await csCloudClient.from('assets').select('storage_path,original_name,mime_type,byte_size').eq('user_id',csCloudUserId).eq('content_hash',hash).single();
   if(metaError)throw metaError;
   const {data,error}=await csCloudClient.storage.from(CS_CLOUD_BUCKET).download(meta.storage_path);
@@ -4723,6 +4724,31 @@ async function csMigrateLegacyAssets(data){
 const CS_PORTABLE_FORMAT='creative-space-portable-v1';
 const CS_PORTABLE_ITERATIONS=310000;
 let csPortableMode=false,csPortablePayload=null,csPortableActiveKey=null,csPortablePlain=null;
+const CS_CONVERSATION_FORMAT='creative-space-conversation-v1';
+let csConversationMode=false,csConversationPayload=null,csConversationPlain=null;
+function csConversationPayloadNode(){return document.getElementById('csConversationPayload')}
+function csConversationReadPayload(){
+ const node=csConversationPayloadNode();if(!node)return null;
+ try{const value=JSON.parse(node.textContent||'null');return value?.format===CS_CONVERSATION_FORMAT?value:null}catch(error){console.warn('Conversation payload ignored',error);return null}
+}
+function csConversationHasPayload(){return !!csConversationReadPayload()}
+async function csConversationActivate(plain){
+ if(!plain?.uid||!plain?.snapshot?.data)throw new Error('对话修改数据包不完整');
+ csConversationMode=true;csConversationPlain=plain;csPortableMode=false;
+ csCloudUserId=plain.uid;csDemoAccountId=plain.uid;csDemoPhone='';csCloudRevision=0;csCloudRowExists=false;csCloudClient=null;
+ csCloudSession={user:{id:plain.uid,email:''}};
+ await csPortableRestoreAssets(plain);
+ const cache=await csIdbGet('workspaces',plain.uid),embeddedTime=Date.parse(plain.exportedAt||0),cacheTime=Date.parse(cache?.updatedAt||0);
+ const data=cache?.snapshot?.data&&cacheTime>embeddedTime?cache.snapshot.data:plain.snapshot.data;
+ csApplyWorkspaceData(data);
+ if(!(cache?.snapshot?.data&&cacheTime>embeddedTime))await csIdbPut('workspaces',csCloudCacheEntry(data,{dirty:true,baseRevision:0,revision:0}));
+ await csFinishActivation();csCloudSetStatus('对话修改副本 · 已保存到本机');
+ document.querySelectorAll('header .pill,.topbar .pill').forEach(el=>{if(/真实账户/.test(el.textContent||''))el.textContent='对话修改副本'});
+}
+async function csConversationBoot(){
+ csConversationPayload=csConversationReadPayload();
+ try{await csConversationActivate(csConversationPayload)}catch(error){console.error(error);document.body.classList.add('cs-auth-locked');csAuthRender('对话修改版载入失败：'+csAuthErrorText(error))}
+}
 function csPortablePayloadNode(){return document.getElementById('csPortablePayload')}
 function csPortableReadPayload(){
  const node=csPortablePayloadNode();if(!node)return null;
@@ -4819,7 +4845,7 @@ function csPortableCollectHashes(value,out=new Set()){
 async function csPortableAssetRecord(hash){
  let record=await csIdbGet('assets',csCloudUserId+':'+hash);
  if(!record?.blob){
-  if(csPortableMode)throw new Error('便携数据缺少原图 '+hash.slice(0,10));
+  if(csPortableMode||csConversationMode)throw new Error('当前 HTML 缺少原图 '+hash.slice(0,10));
   await csResolveUserAsset(hash);record=await csIdbGet('assets',csCloudUserId+':'+hash);
  }
  if(!record?.blob)throw new Error('无法读取原图 '+hash.slice(0,10));
@@ -4836,7 +4862,9 @@ async function csPortablePackageAssets(snapshot,progress){
  return assets;
 }
 function csPortableCleanTemplate(source){
- return source.replace(/<script\s+id=["']csPortablePayload["'][^>]*>[\s\S]*?<\/script>/i,'');
+ return source
+  .replace(/<script\s+id=["']csPortablePayload["'][^>]*>[\s\S]*?<\/script>/i,'')
+  .replace(/<script\s+id=["']csConversationPayload["'][^>]*>[\s\S]*?<\/script>/i,'');
 }
 async function csPortableTemplate(){
  if(!csPortableMode){
@@ -4846,12 +4874,13 @@ async function csPortableTemplate(){
  }
  const clone=document.documentElement.cloneNode(true);
  clone.querySelector('#csPortablePayload')?.remove();
+ clone.querySelector('#csConversationPayload')?.remove();
  clone.querySelectorAll('#csAuthRoot,#csSettingsOverlay,#csDataOverlay,#csDesignTunerRoot').forEach(node=>node.remove());
  const modalBack=clone.querySelector('#modalback');
  if(modalBack){modalBack.classList.remove('show');const modal=modalBack.querySelector('#modal');if(modal)modal.innerHTML=''}
  const toastNode=clone.querySelector('#toast');if(toastNode){toastNode.classList.remove('show');toastNode.textContent=''}
  const mainNode=clone.querySelector('#main');if(mainNode)mainNode.innerHTML='';
- clone.body.className='cs-auth-locked';
+ const bodyNode=clone.querySelector('body');if(bodyNode)bodyNode.className='cs-auth-locked';
  return '<!doctype html>\n'+clone.outerHTML;
 }
 function csPortableInjectPayload(source,payload){
@@ -4866,6 +4895,43 @@ function csPortableInjectPayload(source,payload){
 function csPortableDownloadHtml(html){
  const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='Creative-Space-便携离线版-'+new Date().toISOString().slice(0,10)+'.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function csConversationTemplate(){
+ if(!csConversationMode){
+  const response=await fetch('./downloads/Creative-Space.html?v=conversation-v1',{cache:'no-store'});
+  if(!response.ok)throw new Error('对话修改版模板读取失败，请刷新页面后重试');
+  return csPortableCleanTemplate(await response.text());
+ }
+ const clone=document.documentElement.cloneNode(true);
+ clone.querySelector('#csPortablePayload')?.remove();clone.querySelector('#csConversationPayload')?.remove();
+ clone.querySelectorAll('#csAuthRoot,#csSettingsOverlay,#csDataOverlay,#csDesignTunerRoot').forEach(node=>node.remove());
+ const modalBack=clone.querySelector('#modalback');if(modalBack){modalBack.classList.remove('show');const modal=modalBack.querySelector('#modal');if(modal)modal.innerHTML=''}
+ const toastNode=clone.querySelector('#toast');if(toastNode){toastNode.classList.remove('show');toastNode.textContent=''}
+ const mainNode=clone.querySelector('#main');if(mainNode)mainNode.innerHTML='';const bodyNode=clone.querySelector('body');if(bodyNode)bodyNode.className='cs-auth-locked';
+ return '<!doctype html>\n'+clone.outerHTML;
+}
+function csConversationInjectPayload(source,payload){
+ const safe=JSON.stringify(payload).replace(/</g,'\\u003c');
+ const node='<script id="csConversationPayload" type="application/json">'+safe+'</scr'+'ipt>',clean=csPortableCleanTemplate(source),anchor='<script id="v78-cloud">';
+ if(clean.includes(anchor))return clean.replace(anchor,node+'\n'+anchor);
+ if(!/<\/body>/i.test(clean))throw new Error('HTML 模板不完整');
+ return clean.replace(/<\/body>/i,node+'\n</body>');
+}
+function csConversationProgress(message){const el=document.getElementById('csConversationExportStatus');if(el)el.textContent=message;else toast(message)}
+async function csConversationExport(){
+ if(csAuthBusy)return;csAuthBusy=true;const button=document.getElementById('csConversationExportButton');if(button)button.disabled=true;
+ try{
+  if(!csCloudUserId)throw new Error('当前工作区尚未载入');
+  saveCreativeData();csConversationProgress('正在整理历史内容和原图…');
+  const snapshot=csCloudSnapshot(csWorkspaceData()),assets=await csPortablePackageAssets(snapshot,csConversationProgress);
+  const uid=csConversationMode?csConversationPlain.uid:'conversation-'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2));
+  const payload={format:CS_CONVERSATION_FORMAT,version:1,uid,exportedAt:new Date().toISOString(),snapshot,assets};
+  csConversationProgress('正在生成无需登录的单文件 HTML…');
+  const html=csConversationInjectPayload(await csConversationTemplate(),payload),blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='Creative-Space-对话修改版-'+new Date().toISOString().slice(0,10)+'.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  csConversationProgress('已生成。此文件无需登录，包含可直接读取的历史内容，请只发送到可信对话。');toast('对话修改版 HTML 已下载');
+ }catch(error){console.error(error);csConversationProgress('导出失败：'+csAuthErrorText(error))}
+ finally{csAuthBusy=false;if(button)button.disabled=false}
 }
 function csPortableProgress(message){const el=document.getElementById('csPortableExportStatus');if(el)el.textContent=message;else toast(message)}
 function csPortableOpenExport(){
@@ -4909,22 +4975,24 @@ csSettingsContent=function(){
  if(csSettingsTab==='personal'){
   const profile=csProfile();
   return `<div class="cs-settings-card">
-   <div class="cs-settings-profile"><div class="cs-settings-avatar">创</div><div><b>${esc(profile.name)}</b><small>${esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))} · ${csPortableMode?'便携离线空间':'UID 独立空间'}</small></div></div>
+   <div class="cs-settings-profile"><div class="cs-settings-avatar">创</div><div><b>${esc(profile.name)}</b><small>${csConversationMode?'无需登录 · 对话修改副本':esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))+' · '+(csPortableMode?'便携离线空间':'UID 独立空间')}</small></div></div>
    <div class="cs-settings-row"><div><b>空间显示名称</b><small>仅修改当前账户的显示名称。</small></div><button class="cs-settings-btn" onclick="csEditProfile()">修改</button></div>
-   <div class="cs-settings-row"><div><b>账户认证</b><small>${csPortableMode?'已使用导出时的账户密码在本机解密；密码和云端令牌未写入文件。':'手机号映射为内部账户标识，使用 Supabase Email/Password；不启用 Phone Auth。'}</small></div><span class="cs-settings-disabled">${csPortableMode?'离线已解锁':'已登录'}</span></div>
-   <div class="cs-settings-row"><div><b>同步状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div>${csPortableMode?'<span class="cs-settings-disabled">仅本机</span>':'<button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button>'}</div>
-   <div class="cs-settings-row"><div><b>${csPortableMode?'继续迁移':'密码重置'}</b><small>${csPortableMode?'交给新聊天或换设备前，请从“数据与备份”再次导出便携 HTML。':'试用阶段仅由管理员核实身份后处理，不提供自助重置。'}</small></div><span class="cs-settings-disabled">${csPortableMode?'需重新导出':'管理员处理'}</span></div>
-   <div class="cs-settings-actions"><button class="cs-settings-btn" onclick="csOpenDeviceInfo()">登录与设备</button><button class="cs-settings-btn" onclick="csDemoLogout()">退出登录</button></div>
+   <div class="cs-settings-row"><div><b>账户认证</b><small>${csConversationMode?'此副本已临时移除登录验证，内容以可读取形式保存在 HTML 内。':csPortableMode?'已使用导出时的账户密码在本机解密；密码和云端令牌未写入文件。':'手机号映射为内部账户标识，使用 Supabase Email/Password；不启用 Phone Auth。'}</small></div><span class="cs-settings-disabled">${csConversationMode?'无需登录':csPortableMode?'离线已解锁':'已登录'}</span></div>
+   <div class="cs-settings-row"><div><b>同步状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div>${csConversationMode||csPortableMode?'<span class="cs-settings-disabled">仅本机</span>':'<button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button>'}</div>
+   <div class="cs-settings-row"><div><b>${csConversationMode?'交付新版本':csPortableMode?'继续迁移':'密码重置'}</b><small>${csConversationMode?'修改后从“数据与备份”重新下载对话修改版，再上传回原对话。':csPortableMode?'交给新聊天或换设备前，请从“数据与备份”再次导出便携 HTML。':'试用阶段仅由管理员核实身份后处理，不提供自助重置。'}</small></div><span class="cs-settings-disabled">${csConversationMode||csPortableMode?'需重新导出':'管理员处理'}</span></div>
+   ${csConversationMode?'':'<div class="cs-settings-actions"><button class="cs-settings-btn" onclick="csOpenDeviceInfo()">登录与设备</button><button class="cs-settings-btn" onclick="csDemoLogout()">退出登录</button></div>'}
   </div>`;
  }
  let html=csCloudOldSettingsContent();
  if(csSettingsTab!=='backup')return html;
- if(csPortableMode)html=html
-  .replace('创作内容自动保存在当前浏览器的预览空间；每隔一段时间建立最多 8 份历史快照。本地存储不会随 HTML 文件一起传递。','创作内容自动保存在当前账户 UID 对应的本机空间；每隔一段时间建立最多 8 份历史快照。交给新聊天或换设备前，请再次导出便携 HTML。')
-  .replace('当前预览模式不启用登录、账户保护或云端同步。如果通过不同的 file:// 地址打开新 HTML，本地自动保存可能不共享。为避免丢失，更新前导出 JSON，更新后导入；或将原型始终部署到同一站点地址。','当前为便携离线模式：账户内容已加密，密码仅用于本机解锁，不连接云端。不同文件地址的本地缓存可能不共享，请用下方按钮把最新修改重新写入新的便携 HTML。');
- const portable=`<div class="cs-settings-card cs-portable-card" style="margin-bottom:14px"><b class="cs-settings-title">带着全部资料去其他对话</b><p class="cs-settings-hint">把当前账户的作品、章节、世界档案、设置与原图加密写入一个完整 HTML。新聊天、另一台设备或断网环境中，输入同一账户名和导出时的密码即可继续。</p><div class="cs-settings-row"><div><b>${csPortableMode?'导出最新进度':'下载完整便携 HTML'}</b><small>${csPortableMode?'当前离线修改会写入新的便携文件。':'导出前会再次验证真实账户密码；不保存明文密码或 Supabase 会话令牌。'}</small></div><button class="cs-settings-btn primary" onclick="csPortableOpenExport()">下载便携 HTML</button></div></div>`;
- if(csPortableMode)return portable+html;
- return portable+html+`<div class="cs-settings-card" style="margin-top:14px"><b class="cs-settings-title">云端同步</b><p class="cs-settings-hint">工作区 JSON 与原图分别保存到受 RLS 保护的数据库和私有存储；离线修改先写入当前 UID 的 IndexedDB，联网后自动同步。</p><div class="cs-settings-row"><div><b>当前状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div><button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button></div></div>`;
+ if(csPortableMode||csConversationMode)html=html
+  .replace('创作内容自动保存在当前浏览器的预览空间；每隔一段时间建立最多 8 份历史快照。本地存储不会随 HTML 文件一起传递。',csConversationMode?'创作内容自动保存在当前对话修改副本的本机空间；每隔一段时间建立最多 8 份历史快照。交付前请重新下载对话修改版 HTML。':'创作内容自动保存在当前账户 UID 对应的本机空间；每隔一段时间建立最多 8 份历史快照。交给新聊天或换设备前，请再次导出便携 HTML。')
+  .replace('当前预览模式不启用登录、账户保护或云端同步。如果通过不同的 file:// 地址打开新 HTML，本地自动保存可能不共享。为避免丢失，更新前导出 JSON，更新后导入；或将原型始终部署到同一站点地址。',csConversationMode?'当前为对话修改模式：不需要登录，也不连接云端；历史内容直接保存在 HTML 中。修改完成后请使用页面顶部的按钮重新下载完整 HTML。':'当前为便携离线模式：账户内容已加密，密码仅用于本机解锁，不连接云端。不同文件地址的本地缓存可能不共享，请用下方按钮把最新修改重新写入新的便携 HTML。');
+ const conversation=`<div class="cs-settings-card cs-portable-card" style="margin-bottom:14px"><b class="cs-settings-title">对话修改版 HTML · 无需登录</b><p class="cs-settings-hint">把当前历史内容、设置和原图直接写入一个完整 HTML。上传到新对话后可以直接读取、预览和修改，不需要密码、GitHub或云端权限。</p><div class="cs-settings-row"><div><b>${csConversationMode?'重新下载最新修改':'下载给新对话修改'}</b><small>注意：此文件不加密，任何拿到文件的人都能读取其中内容，只发送到你信任的对话。</small></div><button id="csConversationExportButton" class="cs-settings-btn primary" onclick="csConversationExport()">下载对话修改版</button></div><div id="csConversationExportStatus" class="cs-data-status"></div></div>`;
+ const portable=`<div class="cs-settings-card cs-portable-card" style="margin-bottom:14px"><b class="cs-settings-title">加密便携 HTML</b><p class="cs-settings-hint">把当前账户的作品、章节、世界档案、设置与原图加密写入一个完整 HTML，适合长期保存。</p><div class="cs-settings-row"><div><b>${csPortableMode?'导出最新进度':'下载完整便携 HTML'}</b><small>${csPortableMode?'当前离线修改会写入新的便携文件。':'导出前会再次验证真实账户密码；不保存明文密码或 Supabase 会话令牌。'}</small></div><button class="cs-settings-btn" onclick="csPortableOpenExport()">下载加密便携版</button></div></div>`;
+ if(csConversationMode)return conversation+html;
+ if(csPortableMode)return conversation+portable+html;
+ return conversation+portable+html+`<div class="cs-settings-card" style="margin-top:14px"><b class="cs-settings-title">云端同步</b><p class="cs-settings-hint">工作区 JSON 与原图分别保存到受 RLS 保护的数据库和私有存储；离线修改先写入当前 UID 的 IndexedDB，联网后自动同步。</p><div class="cs-settings-row"><div><b>当前状态</b><small id="csCloudSyncStatus">${esc(csCloudStatus)}</small></div><button class="cs-settings-btn" onclick="csFlushCloud(true)">立即同步</button></div></div>`;
 };
 csOpenDeviceInfo=function(){
  openModal('登录与设备',`<div class="cs-settings-card"><b>${csPortableMode?'便携离线文件':'当前浏览器'}</b><p class="cs-settings-hint">${esc(csMaskedPhone(csSessionAccountName(csCloudSession?.user)))}</p><p class="cs-settings-hint">${csPortableMode?'内容由 HTML 内的加密数据包载入，本机缓存仍按原 Supabase UID 隔离。此模式不会连接云端。':'本机缓存按 Supabase UID 隔离；退出后不会向其他账户载入此账户缓存。'}</p><button class="cs-settings-btn" onclick="closeModal();csDemoLogout()">退出当前会话</button></div>`);
@@ -4932,13 +5000,14 @@ csOpenDeviceInfo=function(){
 csDemoLogout=async function(){
  if(!window.confirm('确认退出当前账户？未同步的修改会保留在这个 UID 的本地缓存中。'))return;
  clearTimeout(csCloudSaveDelay);
+ if(csConversationMode){saveCreativeData();closeWorkspaceSettings();closeModal();toast('对话修改副本无需退出，请直接关闭页面');return}
  if(csPortableMode){saveCreativeData();csClearVisibleWorkspace();csPortableMode=true;csPortableActiveKey=null;csPortablePlain=null;closeWorkspaceSettings();closeModal();csPortableBoot();return}
  await csFlushCloud(true);await csCloudClient.auth.signOut({scope:'local'});
  csClearVisibleWorkspace();closeWorkspaceSettings();closeModal();csAuthMode='login';csAuthRender();
 };
 
-window.addEventListener('online',()=>{if(csPortableMode){csCloudSetStatus('便携离线版 · 已保存到本机');return}csCloudSetStatus('网络已恢复，正在同步…');csFlushCloud(true)});
-window.addEventListener('offline',()=>csCloudSetStatus(csPortableMode?'便携离线版 · 已保存到本机':'离线保存'));
+window.addEventListener('online',()=>{if(csConversationMode){csCloudSetStatus('对话修改副本 · 已保存到本机');return}if(csPortableMode){csCloudSetStatus('便携离线版 · 已保存到本机');return}csCloudSetStatus('网络已恢复，正在同步…');csFlushCloud(true)});
+window.addEventListener('offline',()=>csCloudSetStatus(csConversationMode?'对话修改副本 · 已保存到本机':csPortableMode?'便携离线版 · 已保存到本机':'离线保存'));
 window.addEventListener('pagehide',()=>{if(csCloudUserId)saveCreativeData()});
 csCloudBoot();
 
